@@ -40,12 +40,17 @@ html, body {
   background: #070811;
 }
 
+#glStage,
 #stage {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+
+#glStage {
+  background: #000000;
 }
 
 .hidden {

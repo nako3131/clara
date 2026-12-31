@@ -127,12 +127,15 @@ class Flower3DWebGL {
     this.morphCount = 1650;
     this.morphPts = [];
     for (let i = 0; i < this.morphCount; i++) {
-      // Parametric 3D heart volume surface
+      // Crisp 3D heart silhouette (45% right along the outer heart contour for unmistakable heart shape!)
       const u = hRand(i * 19.3) * Math.PI * 2;
-      const shell = 0.22 + Math.pow(hRand(i * 47.7), 0.55) * 0.80;
+      const isEdge = i % 9 < 4;
+      const shell = isEdge
+        ? 0.92 + hRand(i * 47.7) * 0.10
+        : 0.18 + Math.pow(hRand(i * 47.7), 0.62) * 0.78;
       const hx = (16 * Math.pow(Math.sin(u), 3) * shell) * 0.088;
-      const hy = (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * shell * 0.088 + 0.15;
-      const maxZ = Math.sqrt(Math.max(0.02, 1 - shell * shell * 0.72)) * 0.58;
+      const hy = (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * shell * 0.088 + 0.18;
+      const maxZ = Math.sqrt(Math.max(0.02, 1 - Math.min(1, shell * shell) * 0.78)) * 0.52;
       const hz = (hRand(i * 83.1) - 0.5) * 2.0 * maxZ;
 
       // Target position inside the inverted-cone glowing neon-pink rose bud!
@@ -282,14 +285,18 @@ class Flower3DWebGL {
     };
     const mix = (a, b, k) => a + (b - a) * k;
 
-    // Exact Reel framing: dead-center X, elevated 32-deg front-top camera showing lush round rose + full stem & leaves!
+    // 2-stage cinematic 3D camera:
+    //  Stage 1 (0 -> 5s): Straight-on centered view of the 3D Heart
+    //  Stage 2 (5.1 -> 7.5s): Side-elevated view as bud folds & stem grows
+    //  Stage 3 (7.5 -> 11.4s): Smooth rise HIGHER UP into elevated top-front view looking right into the blooming round rose!
     const roseCamP = ss(5.1, 7.6, t);
+    const highCamP = ss(7.6, 11.5, t);
     const aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight);
     const distScale = isMobile ? 1.24 : 1.05;
     const camX = Math.sin(t * 0.35) * 0.16 * roseCamP;
-    const camY = mix(0.25, 2.75, roseCamP) * distScale;
-    const camZ = mix(5.8, 5.55, roseCamP) * distScale;
-    const targetY = mix(0.0, -0.35, roseCamP);
+    const camY = mix(mix(0.22, 2.35, roseCamP), 4.05, highCamP) * distScale;
+    const camZ = mix(mix(5.75, 5.55, roseCamP), 4.45, highCamP) * distScale;
+    const targetY = mix(mix(0.05, -0.35, roseCamP), -0.18, highCamP);
 
     const proj = this.makePerspective((38 * Math.PI) / 180, aspect, 0.1, 50.0);
     const view = this.makeLookAt(camX, camY, camZ, 0, targetY, 0);
@@ -350,7 +357,7 @@ class Flower3DWebGL {
         const tw = 0.65 + 0.35 * Math.sin(t * 3.4 + mp.phase);
         // Subtle neon aura during heart phase (so readable 2D language text stays razor-sharp!),
         // blazing bright neon pink as it folds into the bud!
-        const alpha = morphFade * tw * mix(0.24, 0.72, foldP);
+        const alpha = morphFade * tw * mix(0.42, 0.76, foldP);
         const r = 1.0;
         const g = mix(0.22, 0.62, 1 - mp.shell);
         const b = mix(0.58, 0.86, 1 - mp.shell);

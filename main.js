@@ -1,4 +1,4 @@
-// Main Story State Machine & 2027 Interactive Finale for "CLARA · 2027"
+// Main Story State Machine, 2027 Lanterns & Wireframe Rose Finale for "CLARA · 2027"
 
 const CHAPTERS = [
   {
@@ -48,11 +48,20 @@ const CHAPTERS = [
   },
   {
     id: 'wish2027',
-    num: 'FİNAL · BÖLÜM VI',
+    num: 'BÖLÜM VI',
     phase: 'VI. 2027 Dileği ✦',
     title: '2027\'de Sadece Bir Kere Denemek',
     caption: 'Her şeye rağmen 2027\'de istediği tek şey: Clara\'yla sadece bir kere denemek ✦',
-    sub: 'Gökyüzüne dokunarak 2027 dilek feneri ve havai fişek bırakabilirsin',
+    sub: 'Gökyüzüne dokunup fener bırakabilir ya da final çiçeğine geçebilirsin',
+    duration: 9.2,
+  },
+  {
+    id: 'flower',
+    num: 'FİNAL · BÖLÜM VII',
+    phase: 'VII. Clara İçin 🌹',
+    title: 'Just To Tell You ♥',
+    caption: '',
+    sub: '',
     duration: 999,
   },
 ];
@@ -74,6 +83,7 @@ const CHAPTERS = [
   const btnPrev = document.getElementById('btnPrev');
   const btnNext = document.getElementById('btnNext');
   const btnWish = document.getElementById('btnWish');
+  const btnReplayFlower = document.getElementById('btnReplayFlower');
   const btnReplay = document.getElementById('btnReplay');
   const btnAuto = document.getElementById('btnAuto');
   const btnAudio = document.getElementById('btnAudio');
@@ -101,19 +111,25 @@ const CHAPTERS = [
     elCaptionText.textContent = ch.caption;
     elCaptionSub.textContent = ch.sub;
 
+    const isFlower = ch.id === 'flower';
+    const isWish = ch.id === 'wish2027';
+    const isFirst = state.index === 0;
+    const isLast = state.index === CHAPTERS.length - 1;
+
+    // Hide story caption card in Chapter 7 so the pure-black Reel flower fills the screen cleanly!
+    elCaptionBox.classList.toggle('hidden', isFlower);
+
     progDots.forEach((dot, idx) => {
       dot.classList.toggle('active', idx === state.index);
       dot.classList.toggle('done', idx < state.index);
     });
 
-    const isFirst = state.index === 0;
-    const isLast = state.index === CHAPTERS.length - 1;
-
-    btnPrev.classList.toggle('hidden', isFirst);
+    btnPrev.classList.toggle('hidden', isFirst || isFlower);
     btnNext.classList.toggle('hidden', isLast);
-    btnWish.classList.toggle('hidden', !isLast);
-    btnReplay.classList.toggle('hidden', !isLast);
-    elWishCounter.classList.toggle('hidden', !isLast || state.wishCount === 0);
+    btnWish.classList.toggle('hidden', !isWish);
+    btnReplayFlower.classList.toggle('hidden', !isFlower);
+    btnReplay.classList.toggle('hidden', !isFlower);
+    elWishCounter.classList.toggle('hidden', !isWish || state.wishCount === 0);
 
     if (!isLast) {
       const nextLabels = [
@@ -122,6 +138,7 @@ const CHAPTERS = [
         'Sonra Ne Oldu? →',
         'Tam Yazacakken… →',
         '2027 Dileği ✦ →',
+        'Final Çiçeği 🌹 →',
       ];
       btnNext.textContent = nextLabels[state.index] || 'Devam Et →';
     }
@@ -145,6 +162,8 @@ const CHAPTERS = [
         audio.playSfx('wish');
         renderer.launchWishLantern(renderer.w * 0.36, renderer.h * 0.56);
         renderer.launchWishLantern(renderer.w * 0.64, renderer.h * 0.52);
+      } else if (ch.id === 'flower') {
+        audio.playSfx('wish');
       }
     };
 
@@ -214,6 +233,11 @@ const CHAPTERS = [
       );
     }
 
+    if (state.sceneId === 'flower' && t >= 7.0 && !f.bloomChime) {
+      f.bloomChime = true;
+      audio.playSfx('wish');
+    }
+
     if (state.autoPlay && !state.transitioning && state.index < CHAPTERS.length - 1) {
       if (t >= CHAPTERS[state.index].duration) {
         goToChapter(state.index + 1, true);
@@ -226,6 +250,11 @@ const CHAPTERS = [
   btnReplay.addEventListener('click', () => goToChapter(0, true));
   btnRestart.addEventListener('click', () => goToChapter(0, true));
   btnWish.addEventListener('click', () => sendWish());
+  btnReplayFlower.addEventListener('click', () => {
+    state.sceneTime = 0;
+    state.sfxFlags = {};
+    audio.playSfx('pop');
+  });
 
   btnAuto.addEventListener('click', () => {
     state.autoPlay = !state.autoPlay;

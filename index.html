@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CLARA · 2027'de Bir Kere Denemek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <span class="pulse-dot"></span>
+        <span class="hud-tag">CLARA · 2027</span>
+        <span class="hud-sep">·</span>
+        <span id="phaseLabel" class="hud-phase">I. Peşinden Koşarken</span>
+      </div>
+      <div class="hud-right">
+        <span id="chapterCount" class="hud-stat">1 / 6</span>
+        <button id="btnAuto" class="icon-btn" title="Otomatik oynat">oto</button>
+        <button id="btnAudio" class="icon-btn" title="Müzik & ses efektleri">♪</button>
+        <button id="btnRestart" class="icon-btn" title="Baştan izle">↺</button>
+      </div>
+    </header>
+
+    <!-- Chapter Progress Dots -->
+    <nav id="progressBar" class="progress-bar" aria-label="Bölümler">
+      <button class="prog-dot active" data-scene="0" title="I. Peşinden Koşarken"></button>
+      <button class="prog-dot" data-scene="1" title="II. Sessizlik & Akılda Kalanlar"></button>
+      <button class="prog-dot" data-scene="2" title="III. Gunsio'nun Haberi & Beddua"></button>
+      <button class="prog-dot" data-scene="3" title="IV. Clara Ayrıldı!"></button>
+      <button class="prog-dot" data-scene="4" title="V. Kötü Ortamlar & Vazgeçiş"></button>
+      <button class="prog-dot" data-scene="5" title="VI. 2027 Dileği: Bir Kere Denemek"></button>
+    </nav>
+
+    <!-- Story Caption -->
+    <section id="storyCaption" class="story-caption">
+      <p id="captionText" class="caption-text"></p>
+      <p id="captionSub" class="caption-sub"></p>
+    </section>
+
+    <!-- Bottom Controls -->
+    <div id="bottomControls" class="bottom-controls">
+      <button id="btnPrev" class="nav-btn nav-secondary hidden">← Geri</button>
+      <button id="btnNext" class="nav-btn nav-primary">Devam Et →</button>
+      <button id="btnWish" class="nav-btn nav-wish hidden">✦ 2027 Dilek Feneri Bırak</button>
+      <button id="btnReplay" class="nav-btn nav-secondary hidden">↺ Baştan İzle</button>
+    </div>
+
+    <!-- 2027 Wish Toast -->
+    <div id="wishCounter" class="wish-counter hidden">
+      <span id="wishCounterText">✦ 2027'ye bırakılan dilek: 1</span>
+    </div>
+
+    <!-- Chapter Transition Curtain -->
+    <div id="chapterCurtain" class="chapter-curtain" aria-hidden="true">
+      <div class="curtain-inner">
+        <div id="curtainNum" class="curtain-num">BÖLÜM I</div>
+        <div id="curtainTitle" class="curtain-title">Peşinden Koşarken</div>
+        <div class="curtain-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="scenes.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

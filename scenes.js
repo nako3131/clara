@@ -63,6 +63,7 @@ function drawNako(ctx, x, y, scale, t, opts = {}) {
     walking = false,
     running = false,
     sad = false,
+    crying = false,
     angry = false,
     cursing = false,
     hopeful = false,
@@ -78,13 +79,16 @@ function drawNako(ctx, x, y, scale, t, opts = {}) {
   const dir = facing;
 
   const speed = running ? 11.5 : 6.4;
+  const sob = crying ? Math.sin(t * 9.5) * p * 0.45 : 0;
   const bob = (walking || running)
     ? Math.abs(Math.sin(t * speed)) * -p * 1.15
     : cursing
       ? Math.sin(t * 10) * -p * 0.5
-      : Math.sin(t * 1.9) * p * 0.25;
+      : crying
+        ? sob * 0.45
+        : Math.sin(t * 1.9) * p * 0.25;
   const stride = (walking || running) ? Math.sin(t * speed) * p * (running ? 3.2 : 2.5) : 0;
-  const headDrop = sad ? p * 1.0 : 0;
+  const headDrop = (sad || crying) ? p * 1.2 : 0;
 
   ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.beginPath();
@@ -163,6 +167,17 @@ function drawNako(ctx, x, y, scale, t, opts = {}) {
     px(ctx, p * 1.0, headY + p * 4.2, p * 1.1, p * 0.45, '#b88378');
   }
 
+  // Shimmering pixel teardrops when Nako is crying!
+  if (crying) {
+    for (let i = 0; i < 7; i++) {
+      const cyc = (t * 1.7 + i * 0.24) % 1;
+      const tx = p * 1.4 + Math.sin(i * 2.3) * p * 0.55 + cyc * p * 1.8;
+      const ty = headY + p * 3.1 + cyc * p * 21.0;
+      ctx.fillStyle = `rgba(138, 224, 255, ${(1 - cyc) * 0.92})`;
+      ctx.fillRect(Math.round(tx), Math.round(ty), Math.max(2, p * 0.65), Math.max(3, p * 1.35));
+    }
+  }
+
   ctx.restore();
   ctx.restore();
 }
@@ -173,8 +188,10 @@ function drawClara(ctx, x, y, scale, t, opts = {}) {
   const {
     facing = 1,
     walking = false,
+    running = false,
     cold = false,
     smiling = false,
+    dizzy = false,
     holdingPhone = false,
     mirage = false,
     alpha = 1,
@@ -186,12 +203,13 @@ function drawClara(ctx, x, y, scale, t, opts = {}) {
   const p = 2.6 * scale;
   const dir = facing;
 
-  const bob = walking
-    ? Math.abs(Math.sin(t * 6.0)) * -p * 0.95
+  const spd = running ? 11.2 : 6.0;
+  const bob = (walking || running)
+    ? Math.abs(Math.sin(t * spd)) * -p * 1.05
     : mirage
       ? Math.sin(t * 2.4) * -p * 1.1
       : Math.sin(t * 1.8 + 0.7) * p * 0.22;
-  const stride = walking ? Math.sin(t * 6.0) * p * 2.4 : 0;
+  const stride = (walking || running) ? Math.sin(t * spd) * p * (running ? 3.0 : 2.4) : 0;
   const hairSway = Math.sin(t * 2.6) * p * 0.9;
 
   if (!mirage) {
@@ -280,6 +298,93 @@ function drawClara(ctx, x, y, scale, t, opts = {}) {
   }
 
   ctx.restore();
+
+  // Orbiting cartoon stars over Clara's head right after Gunsio's cartoon scuffle!
+  if (dizzy) {
+    for (let i = 0; i < 3; i++) {
+      const a = t * 5.6 + i * (Math.PI * 2 / 3);
+      const sx = Math.cos(a) * p * 4.8;
+      const sy = -p * 30.5 + Math.sin(a) * p * 1.5;
+      ctx.fillStyle = '#ffe173';
+      ctx.font = `700 ${Math.round(p * 4.2)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText('★', sx, sy);
+    }
+  }
+
+  ctx.restore();
+}
+
+// ── Warm Pixel-Art HUG Sprite (Nako & Clara Embracing Tightly!) ────────────
+function drawHugNakoClara(ctx, cx, y, scale, t) {
+  const p = 2.75 * scale;
+  const sway = Math.sin(t * 2.4) * p * 0.4;
+  ctx.save();
+  ctx.translate(cx + sway, y);
+
+  const g = ctx.createRadialGradient(0, -p * 15, p * 2, 0, -p * 15, p * 18);
+  g.addColorStop(0, 'rgba(255, 130, 175, 0.34)');
+  g.addColorStop(1, 'rgba(255, 130, 175, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, -p * 15, p * 18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p * 8.2, p * 1.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawNako(ctx, -p * 3.1, 0, scale * 1.02, t, { facing: 1, hopeful: true });
+  drawClara(ctx, p * 3.2, 0, scale * 1.02, t, { facing: -1, smiling: true });
+
+  // Intertwined hugging arms!
+  px(ctx, -p * 1.6, -p * 16.6, p * 5.6, p * 1.9, '#1b1f2e');
+  px(ctx,  p * 3.5, -p * 16.5, p * 1.4, p * 1.5, '#f2cbb4');
+  px(ctx, -p * 4.4, -p * 15.2, p * 5.4, p * 1.7, '#151822');
+  px(ctx, -p * 5.2, -p * 15.3, p * 1.4, p * 1.4, '#fceee8');
+
+  const pulse = 1 + Math.sin(t * 4.6) * 0.14;
+  ctx.save();
+  ctx.translate(0, -p * 34.5 + Math.sin(t * 3) * 3);
+  ctx.scale(pulse, pulse);
+  ctx.fillStyle = '#ff5e99';
+  ctx.font = `700 ${Math.round(p * 8.2)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('♥', 0, 0);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawComicBurst(ctx, x, y, radius, spikes, color1, color2, label, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(t * 14) * 0.08);
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? radius : radius * 0.54;
+    const a = (i / (spikes * 2)) * Math.PI * 2;
+    const px0 = Math.cos(a) * r;
+    const py0 = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px0, py0);
+    else ctx.lineTo(px0, py0);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color1;
+  ctx.fill();
+  ctx.strokeStyle = color2;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  if (label) {
+    ctx.fillStyle = '#1b0b18';
+    ctx.font = `700 ${Math.round(radius * 0.34)}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, 0, 2);
+  }
   ctx.restore();
 }
 
@@ -829,6 +934,12 @@ class StoryRenderer {
         break;
       case 'flower':
         this.drawFlowerScene(ctx, w, h, t, isMobile);
+        break;
+      case 'clara_yes':
+        this.drawClaraYesScene(ctx, w, h, groundY, s, t, isMobile);
+        break;
+      case 'clara_gunsio':
+        this.drawClaraGunsioScene(ctx, w, h, groundY, s, t, isMobile);
         break;
     }
 
@@ -1536,6 +1647,209 @@ class StoryRenderer {
       }
       ctx.restore();
       ctx.globalAlpha = 1;
+    }
+  }
+
+  // ── ENDING A: Clara "Evet ♥" Dedi — 2027 Havai Fişekleri Altında Sarılma! ──
+  drawClaraYesScene(ctx, w, h, groundY, s, t, isMobile) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#090d22');
+    sky.addColorStop(0.5, '#1d224a');
+    sky.addColorStop(0.85, '#472a54');
+    sky.addColorStop(1, '#1c1529');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    drawStars(ctx, this.stars, w, h, t, 0.72, '#fff5d1');
+
+    const yearY = isMobile ? h * 0.30 : h * 0.31;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${isMobile ? 42 : 62}px "Cinzel", "Playfair Display", Georgia, serif`;
+    ctx.fillStyle = '#fff3cc';
+    ctx.fillText('2 0 2 7', w * 0.5, yearY);
+    ctx.font = `italic 600 ${isMobile ? 14 : 18}px "Playfair Display", Georgia, serif`;
+    ctx.fillStyle = '#ff9ec2';
+    ctx.fillText('♥ Clara & Nako · Birlikte ♥', w * 0.5, yearY + (isMobile ? 32 : 42));
+    ctx.restore();
+
+    const stageY = groundY - (isMobile ? 38 : 42);
+    ctx.fillStyle = '#121528';
+    ctx.fillRect(0, stageY, w, h - stageY);
+    px(ctx, 0, stageY, w, 3, 'rgba(247, 213, 134, 0.45)');
+
+    const fSize = isMobile ? 11 : 12.2;
+    if (t < 1.35) {
+      const p = smoothstep(0, 1.35, t);
+      const nakoX = lerp(w * 0.24, w * 0.5 - 14 * s, p);
+      const claraX = lerp(w * 0.76, w * 0.5 + 14 * s, p);
+      drawNako(ctx, nakoX, stageY, s * 1.04, t, { facing: 1, running: true, hopeful: true });
+      drawClara(ctx, claraX, stageY, s * 1.04, t, { facing: -1, running: true, smiling: true });
+    } else {
+      drawHugNakoClara(ctx, w * 0.5, stageY, s * 1.06, t);
+      const by = stageY - 106 * s;
+      if (Math.floor((t - 1.35) / 3.4) % 2 === 0) {
+        drawSpeechBubble(ctx, w * 0.5, by, '2027 bizim olsun Clara ♥', w, {
+          border: 'rgba(247, 213, 134, 0.92)',
+          fontSize: fSize,
+        });
+      } else {
+        drawSpeechBubble(ctx, w * 0.5, by, 'İyi ki bir kere deniyoruz Nako ♥', w, {
+          border: 'rgba(255, 130, 178, 0.92)',
+          fontSize: fSize,
+        });
+      }
+    }
+  }
+
+  // ── ENDING B: 10x Hayır -> Kızıl Saçlı Gunsio Clara'yı Dövüyor, Nako Sağda Ağlıyor, Clara Kabul Edip Sarılıyor! ──
+  drawClaraGunsioScene(ctx, w, h, groundY, s, t, isMobile) {
+    const hugged = t >= 5.5;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, hugged ? '#0b1026' : '#1b0a1c');
+    sky.addColorStop(0.55, hugged ? '#232754' : '#381533');
+    sky.addColorStop(1, hugged ? '#4a2b56' : '#1e1024');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    drawStars(ctx, this.stars, w, h, t, 0.65, '#fff4cc');
+
+    if (hugged) {
+      const yearY = isMobile ? h * 0.30 : h * 0.31;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${isMobile ? 40 : 58}px "Cinzel", "Playfair Display", Georgia, serif`;
+      ctx.fillStyle = '#fff3cc';
+      ctx.fillText('2 0 2 7 ♥', w * 0.5, yearY);
+      ctx.restore();
+    }
+
+    const stageY = groundY - (isMobile ? 40 : 44);
+    ctx.fillStyle = hugged ? '#13182e' : '#170f1f';
+    ctx.fillRect(0, stageY, w, h - stageY);
+    px(ctx, 0, stageY, w, 3, hugged ? 'rgba(247, 213, 134, 0.5)' : 'rgba(255, 90, 128, 0.42)');
+
+    const fSize = isMobile ? 10.5 : 12;
+    const nakoRightX = isMobile ? w * 0.78 : w * 0.76;
+    const leftArenaX = isMobile ? w * 0.30 : w * 0.33;
+
+    if (t < 1.35) {
+      const p = smoothstep(0, 1.35, t);
+      const gunsioX = lerp(w * 0.08, leftArenaX - 18 * s, p);
+      const claraX = lerp(w * 0.46, leftArenaX + 18 * s, p * 0.55);
+
+      drawNako(ctx, nakoRightX, stageY, s, t, { facing: -1, crying: true });
+      drawGunsio(ctx, gunsioX, stageY, s, t, { facing: 1, running: true, holdingPhone: false });
+      drawClara(ctx, claraX, stageY, s, t, { facing: -1, cold: false });
+
+      drawSpeechBubble(ctx, gunsioX, stageY - 98 * s, 'CLARA!! NAKO\'YU AĞLATTIN YA!! 😤', w, {
+        border: 'rgba(255, 78, 108, 0.95)',
+        tag: 'GUNSİO',
+        fontSize: fSize,
+      });
+      drawSpeechBubble(ctx, nakoRightX, stageY - 98 * s, 'Hiç şansım yokmuş… 😢', w, {
+        border: 'rgba(132, 214, 255, 0.85)',
+        fontSize: fSize,
+      });
+    } else if (t < 3.45) {
+      drawNako(ctx, nakoRightX, stageY, s, t, { facing: -1, crying: true });
+
+      const cx = leftArenaX + Math.sin(t * 17) * 14;
+      const cy = stageY - 38 * s + Math.cos(t * 15) * 8;
+
+      for (let i = 0; i < 10; i++) {
+        const a = t * 7.6 + (i / 10) * Math.PI * 2;
+        const r = (22 + (i % 3) * 13) * s;
+        ctx.fillStyle = i % 2 === 0 ? '#f4eef0' : '#decdd4';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.72, (15 + (i % 3) * 5) * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const words = ['BONK!', 'POW!', 'PAT!', 'EVET DE!'];
+      const wIdx = Math.floor(t * 3.8) % words.length;
+      drawComicBurst(
+        ctx,
+        cx + Math.cos(t * 9) * 26,
+        cy - 22 * s + Math.sin(t * 11) * 10,
+        isMobile ? 32 : 40,
+        10,
+        '#ffe066',
+        '#ff3e6c',
+        words[wIdx],
+        t
+      );
+
+      for (let i = 0; i < 6; i++) {
+        const a = t * 5.2 + i * 1.05;
+        ctx.fillStyle = i % 2 === 0 ? '#ffe066' : '#ff85b3';
+        ctx.font = '700 17px "JetBrains Mono", monospace';
+        ctx.fillText('★', cx + Math.cos(a) * 62 * s, cy + Math.sin(a) * 44 * s);
+      }
+
+      drawSpeechBubble(ctx, leftArenaX, stageY - 120 * s, 'KABUL ET DEDİM SANA CLARA!! 😤💥', w, {
+        border: 'rgba(255, 78, 108, 0.95)',
+        tag: 'GUNSİO',
+        fontSize: fSize,
+      });
+      drawSpeechBubble(ctx, nakoRightX, stageY - 98 * s, 'Hüüü… 😢', w, {
+        border: 'rgba(132, 214, 255, 0.85)',
+        fontSize: fSize,
+      });
+    } else if (t < 5.5) {
+      const runP = smoothstep(3.9, 5.5, t);
+      const claraX = lerp(leftArenaX + 26 * s, nakoRightX - 24 * s, runP);
+
+      drawGunsio(ctx, isMobile ? w * 0.18 : w * 0.22, stageY, s, t, { facing: 1, excited: true, holdingPhone: false });
+      drawNako(ctx, nakoRightX, stageY, s, t, { facing: -1, crying: runP < 0.85, hopeful: runP >= 0.85 });
+      drawClara(ctx, claraX, stageY, s, t, {
+        facing: 1,
+        running: runP > 0.04 && runP < 0.96,
+        dizzy: runP < 0.45,
+        smiling: runP >= 0.45,
+      });
+
+      if (t < 4.35) {
+        drawSpeechBubble(ctx, claraX, stageY - 102 * s, 'Tamam tamam kabul ediyorum!! 😵‍💫', w, {
+          border: 'rgba(255, 224, 102, 0.95)',
+          tag: 'CLARA · EVET DEDİ ✓',
+          fontSize: fSize,
+        });
+      } else {
+        drawSpeechBubble(ctx, claraX, stageY - 98 * s, 'Ağlama Nako… geldim, kabul ediyorum ♥', w, {
+          border: 'rgba(255, 130, 178, 0.95)',
+          fontSize: fSize,
+        });
+      }
+    } else {
+      const gunsioX = isMobile ? w * 0.20 : w * 0.24;
+      const hugX = isMobile ? w * 0.64 : w * 0.62;
+
+      drawGunsio(ctx, gunsioX, stageY, s, t, { facing: 1, excited: true, holdingPhone: false });
+      drawHugNakoClara(ctx, hugX, stageY, s * 1.05, t);
+
+      const beat = Math.floor((t - 5.5) / 3.4) % 3;
+      if (beat === 0) {
+        drawSpeechBubble(ctx, hugX, stageY - 106 * s, 'Ağlama artık Nako… 2027\'yi beraber geçirelim ♥', w, {
+          border: 'rgba(255, 130, 178, 0.95)',
+          tag: 'CLARA',
+          fontSize: fSize,
+        });
+      } else if (beat === 1) {
+        drawSpeechBubble(ctx, hugX, stageY - 106 * s, 'Gerçekten mi Clara?! Çok mutlu oldum ♥', w, {
+          border: 'rgba(247, 213, 134, 0.95)',
+          tag: 'NAKO',
+          fontSize: fSize,
+        });
+      } else {
+        drawSpeechBubble(ctx, gunsioX, stageY - 98 * s, 'Ben olmasam barışacağınız yoktu 😂✨', w, {
+          border: 'rgba(126, 240, 192, 0.9)',
+          tag: 'GUNSİO',
+          fontSize: fSize,
+        });
+      }
     }
   }
 }

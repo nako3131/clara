@@ -306,6 +306,246 @@ html, body {
   pointer-events: none;
 }
 
+/* ── Wax-Sealed 2027 Envelope & Letter Modal ─────────────────── */
+.envelope-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 6, 12, 0.76);
+}
+
+.envelope-card {
+  position: relative;
+  width: min(90vw, 340px);
+  height: 224px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #fff9f5, #f2dde2);
+  border: 2px solid #e6a8ba;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 42px rgba(255, 64, 148, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 24px;
+  overflow: hidden;
+  cursor: pointer;
+  animation: envFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes envFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 112px;
+  background: linear-gradient(180deg, #e8c5d0, #f7e4ea);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.wax-seal {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6ea8, #c41856 70%, #7d0a32);
+  border: 3px solid #ffd4e5;
+  box-shadow: 0 6px 22px rgba(196, 24, 86, 0.58);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 11.5px;
+  color: #fff6fa;
+  letter-spacing: 0.08em;
+  transition: transform 0.2s;
+}
+
+.envelope-card:hover .wax-seal {
+  transform: scale(1.08);
+}
+
+.envelope-front-label {
+  text-align: center;
+  color: #361826;
+}
+
+.env-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.env-sub {
+  font-size: 11px;
+  color: #7d455b;
+  margin-top: 2px;
+}
+
+.letter-card {
+  position: relative;
+  width: min(94vw, 430px);
+  padding: 24px 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(170deg, #fffaf7 0%, #f7e5ea 100%);
+  color: #21131b;
+  border: 2px solid #e4a8ba;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7), 0 0 42px rgba(255, 64, 148, 0.22);
+  text-align: center;
+}
+
+.letter-stamp-top {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #1a1224;
+  color: #f7d586;
+  margin-bottom: 12px;
+}
+
+.letter-heading {
+  font-family: var(--serif);
+  font-size: clamp(24px, 5.5vw, 31px);
+  font-style: italic;
+  font-weight: 700;
+  color: #a61448;
+  line-height: 1.18;
+  margin-bottom: 14px;
+}
+
+.letter-body {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #36222c;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px dashed #d696aa;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.letter-body p + p {
+  margin-top: 8px;
+}
+
+.letter-sign {
+  text-align: right;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 700;
+  color: #821740;
+}
+
+.dodge-msg {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b01846;
+  background: rgba(255, 71, 120, 0.12);
+  border: 1px solid rgba(176, 24, 70, 0.28);
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin-bottom: 12px;
+}
+
+.letter-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  min-height: 50px;
+}
+
+.letter-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-yes {
+  background: linear-gradient(135deg, #e82e74, #f07b9a);
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(232, 46, 116, 0.45);
+}
+
+.btn-yes:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(232, 46, 116, 0.65);
+}
+
+.btn-no {
+  background: #241c2c;
+  color: #f3d2de;
+  border: 1px solid rgba(255, 110, 150, 0.35);
+}
+
+.btn-no.dodging {
+  position: fixed;
+  flex: none;
+  width: 110px;
+  z-index: 60;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Ending Banner ───────────────────────────────────────────── */
+.ending-banner {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(92vw, 480px);
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(13, 14, 26, 0.92);
+  border: 1px solid rgba(247, 213, 134, 0.42);
+  text-align: center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58);
+}
+
+.ending-title {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.ending-sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #f0e8f4;
+}
+
+.ending-btns {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* ── Chapter Transition Curtain ──────────────────────────────── */
 .chapter-curtain {
   position: fixed;

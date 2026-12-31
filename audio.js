@@ -77,6 +77,10 @@ class StoryAudio {
     } else if (kind === 'delete') {
       this.playTone(310, 0.16, 'triangle', 0.18);
       this.playTone(220, 0.24, 'triangle', 0.16, 0.08);
+    } else if (kind === 'bonk') {
+      this.playTone(320, 0.09, 'square', 0.22);
+      this.playTone(180, 0.14, 'sawtooth', 0.2, 0.07);
+      this.playTone(460, 0.1, 'triangle', 0.2, 0.16);
     } else if (kind === 'wish') {
       [523.25, 659.25, 783.99, 987.77, 1318.5].forEach((f, i) => {
         this.playTone(f, 0.9, 'sine', 0.18, i * 0.075);

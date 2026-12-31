@@ -67,7 +67,9 @@ const CHAPTERS = [
 ];
 
 (function initApp() {
+  const glCanvas = document.getElementById('glStage');
   const canvas = document.getElementById('stage');
+  const flower3d = new Flower3DWebGL(glCanvas);
   const renderer = new StoryRenderer(canvas);
   const audio = new StoryAudio();
 
@@ -116,7 +118,8 @@ const CHAPTERS = [
     const isFirst = state.index === 0;
     const isLast = state.index === CHAPTERS.length - 1;
 
-    // Hide story caption card in Chapter 7 so the pure-black Reel flower fills the screen cleanly!
+    // Toggle pure WebGL 3D canvas in Chapter 7 + hide caption card for fullscreen Reel look!
+    glCanvas.classList.toggle('hidden', !isFlower);
     elCaptionBox.classList.toggle('hidden', isFlower);
 
     progDots.forEach((dot, idx) => {
@@ -289,7 +292,10 @@ const CHAPTERS = [
     }
   });
 
-  window.addEventListener('resize', () => renderer.resize());
+  window.addEventListener('resize', () => {
+    renderer.resize();
+    flower3d.resize();
+  });
 
   goToChapter(0, false);
 
@@ -306,6 +312,9 @@ const CHAPTERS = [
       state.shake = Math.max(0, state.shake - dt * 2.4);
     }
 
+    if (state.sceneId === 'flower' && flower3d.ready) {
+      flower3d.render(state.sceneTime);
+    }
     renderer.render(state, dt);
     requestAnimationFrame(frame);
   }

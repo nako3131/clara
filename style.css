@@ -265,6 +265,17 @@ html, body {
   box-shadow: 0 6px 24px rgba(247, 213, 134, 0.45);
 }
 
+.nav-flower {
+  background: rgba(255, 46, 147, 0.22);
+  color: #ffd6ee;
+  border-color: rgba(255, 92, 175, 0.55);
+}
+
+.nav-flower:hover {
+  background: rgba(255, 46, 147, 0.36);
+  border-color: #ff6ec7;
+}
+
 .nav-secondary {
   background: rgba(13, 16, 28, 0.88);
   color: var(--text);

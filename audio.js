@@ -93,6 +93,7 @@ class StoryAudio {
       breakup_news:  [261.6, 329.6, 392.0, 493.9, 392.0, 329.6],
       bad_crowd:     [174.6, 207.7, 233.1, 261.6, 207.7, 174.6],
       wish2027:      [293.7, 370.0, 440.0, 554.4, 587.3, 659.3],
+      flower:        [293.7, 349.2, 440.0, 523.3, 587.3, 659.3],
     };
     const notes = scales[this.mood] || scales.chase;
     const n = notes[this.step % notes.length];

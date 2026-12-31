@@ -529,8 +529,7 @@ class StoryRenderer {
       't\'estimo molt', 'ti voglio tanto bene', 'eu te amo muito', 'jeg elsker dig så højt',
     ];
 
-    // Exact parametric heart lookup to place crisp, non-overlapping horizontal rows of phrases!
-    // x(u) = 16 sin^3(u), y(u) = -(13 cos u - 5 cos 2u - 2 cos 3u - cos 4u)
+    // Exact parametric heart lookup: x(u) = 16 sin^3(u), y(u) = -(13 cos u - 5 cos 2u - 2 cos 3u - cos 4u)
     const boundary = [];
     for (let i = 0; i < 360; i++) {
       const u = (i / 360) * Math.PI * 2;
@@ -542,11 +541,34 @@ class StoryRenderer {
 
     const heartWords = [];
     let pIdx = 0;
-    // 14 crisp horizontal rows from top heart lobes (-11.2) down to tip (+15.4)
-    const rowCount = 14;
+
+    // 1) Crisp HEART CONTOUR ring of short legible phrases so the classic heart silhouette (2 lobes + sharp V tip!) is 100% unmistakable!
+    const shortContourPhrases = [
+      'i love you', 'te amo', 'ti amo', 'je t\'aime', '愛してる', '사랑해', 'أحبك',
+      'wo ai ni', 'te dua', 'seni seviyorum', 'te quiero', 'volim te', 't\'aim',
+      'ljubim te', 'i luv u', '大好き', '我爱你', 'я люблю', 'szeretlek', 'mahal kita',
+      'seni sevaman', 'eu te amo', 'kocham cię', 'te iubesc', 'σ\' αγαπώ', 'miluji tě',
+    ];
+    const contourCount = 24;
+    for (let i = 0; i < contourCount; i++) {
+      const u = (i / contourCount) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(u), 3) * 0.96;
+      const hy = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.96;
+      heartWords.push({
+        text: shortContourPhrases[i % shortContourPhrases.length],
+        x: hx * 9.5,
+        y: hy * 9.5,
+        z: 18,
+        shell: 0.92,
+        size: 8.6,
+        phase: hash(i * 41.3) * 6.28,
+      });
+    }
+
+    // 2) Clean non-overlapping interior horizontal rows inside the heart (shrunk slightly inward so they never collide with contour!)
+    const rowCount = 11;
     for (let r = 0; r < rowCount; r++) {
-      const hy = lerp(-11.2, 15.2, r / (rowCount - 1));
-      // Find all x intervals inside the heart at this y (top lobes have 2 separate lobes!)
+      const hy = lerp(-8.8, 12.2, r / (rowCount - 1));
       const xs = [];
       for (let i = 0; i < boundary.length; i++) {
         const a = boundary[i];
@@ -558,26 +580,23 @@ class StoryRenderer {
       }
       xs.sort((a, b) => a - b);
       for (let seg = 0; seg + 1 < xs.length; seg += 2) {
-        const xL = xs[seg] + 1.0;
-        const xR = xs[seg + 1] - 1.0;
+        const xL = xs[seg] + 3.2;
+        const xR = xs[seg + 1] - 3.2;
         const span = xR - xL;
-        if (span < 2.2) continue;
+        if (span < 3.0) continue;
 
-        // Pack phrases by generous ACTUAL width so ZERO words ever collide horizontally!
         const rowItems = [];
         let usedW = 0;
-        for (let tries = 0; tries < 5; tries++) {
+        for (let tries = 0; tries < 6; tries++) {
           const cand = phrases[(pIdx + tries) % phrases.length];
-          const wUnits = Math.max(5.4, cand.length * 0.74) + 2.6;
-          if (usedW + wUnits <= span || rowItems.length === 0) {
-            if (wUnits <= span + 1.2 || rowItems.length === 0) {
-              rowItems.push({ text: cand, wUnits });
-              usedW += wUnits;
-              pIdx = (pIdx + tries + 1) % phrases.length;
-              tries = -1;
-              if (rowItems.length >= 3) break;
-            }
-          } else {
+          const wUnits = Math.max(4.8, cand.length * 0.66) + 2.2;
+          if (usedW + wUnits <= span || (rowItems.length === 0 && wUnits <= span + 2.2)) {
+            rowItems.push({ text: cand, wUnits });
+            usedW += wUnits;
+            pIdx = (pIdx + tries + 1) % phrases.length;
+            tries = -1;
+            if (rowItems.length >= 3) break;
+          } else if (rowItems.length > 0) {
             break;
           }
         }
@@ -585,27 +604,27 @@ class StoryRenderer {
         for (const it of rowItems) {
           const fx = cursor + it.wUnits * 0.5;
           cursor += it.wUnits;
-          const normR = clamp(Math.hypot(fx / 16.5, (hy - 1.5) / 15.5), 0, 1);
-          const domeZ = Math.sqrt(Math.max(0.05, 1 - normR * normR * 0.88)) * 5.8;
+          const normR = clamp(Math.hypot(fx / 16.0, (hy - 1.5) / 15.0), 0, 1);
+          const domeZ = Math.sqrt(Math.max(0.08, 1 - normR * normR * 0.85)) * 5.8;
 
           heartWords.push({
             text: it.text,
-            x: fx * 9.6,
-            y: hy * 9.4,
-            z: domeZ * 9.4,
+            x: fx * 9.5,
+            y: hy * 9.5,
+            z: domeZ * 9.5,
             shell: normR,
-            size: lerp(11.4, 9.0, normR),
+            size: lerp(11.4, 9.2, normR),
             phase: hash((pIdx + rowItems.length) * 37.3) * 6.28,
           });
-          if (domeZ > 2.4) {
+          if (domeZ > 2.2) {
             const backTxt = phrases[pIdx++ % phrases.length];
             heartWords.push({
               text: backTxt,
-              x: fx * 9.6,
-              y: hy * 9.4,
-              z: -domeZ * 9.4,
+              x: fx * 9.5,
+              y: hy * 9.5,
+              z: -domeZ * 9.5,
               shell: normR,
-              size: lerp(11.0, 8.8, normR),
+              size: lerp(11.0, 9.0, normR),
               phase: hash(pIdx * 71.9) * 6.28,
             });
           }

@@ -52,8 +52,52 @@
       <button id="btnPrev" class="nav-btn nav-secondary hidden">← Geri</button>
       <button id="btnNext" class="nav-btn nav-primary">Devam Et →</button>
       <button id="btnWish" class="nav-btn nav-wish hidden">✦ Fener Bırak</button>
+      <button id="btnOpenEnvFromFlower" class="nav-btn nav-primary hidden">💌 Zarfı Aç</button>
       <button id="btnReplayFlower" class="nav-btn nav-flower hidden">🌹 Çiçeği Tekrar İzle</button>
       <button id="btnReplay" class="nav-btn nav-secondary hidden">↺ Baştan İzle</button>
+    </div>
+
+    <!-- Wax-Sealed 2027 Envelope & Letter Modal -->
+    <div id="envelopeOverlay" class="envelope-overlay hidden" role="dialog" aria-modal="true">
+      <!-- Closed Envelope -->
+      <div id="envelopeClosed" class="envelope-card">
+        <div class="envelope-flap"></div>
+        <div class="wax-seal" id="openEnvelopeBtn" title="Zarfı aç">
+          <span>CLARA</span>
+        </div>
+        <div class="envelope-front-label">
+          <div class="env-title">Clara İçin Bir Zarf 🌹</div>
+          <div class="env-sub">Açmak için mühre dokun</div>
+        </div>
+      </div>
+
+      <!-- Opened Letter -->
+      <div id="letterCard" class="letter-card hidden">
+        <div class="letter-stamp-top">✦ 2027 · NAKO'DAN CLARA'YA ✦</div>
+        <h2 class="letter-heading">2027'yi beraber geçirmek ister misin Clara?</h2>
+        <div class="letter-body">
+          <p>Peşinden çok koştum, sustuk, zaman geçti ama yine de aklımdan hiç çıkmadın…</p>
+          <p>Her şeye rağmen 2027'de senden tek istediğim, <strong>sadece bir kere denememiz.</strong></p>
+          <p class="letter-sign">— Nako 🌹</p>
+        </div>
+
+        <div id="dodgeMsg" class="dodge-msg hidden"></div>
+
+        <div class="letter-actions">
+          <button id="yesBtn" class="letter-btn btn-yes">Evet ♥</button>
+          <button id="noBtn" class="letter-btn btn-no">Hayır</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ending Banner (Shown after Clara accepts or Gunsio intervenes) -->
+    <div id="endingBanner" class="ending-banner hidden">
+      <div id="endingTitle" class="ending-title">♥ 2027 BERABER · CLARA & NAKO</div>
+      <div id="endingSub" class="ending-sub">Yeni yılın ilk dileği gerçek oldu ✦</div>
+      <div class="ending-btns">
+        <button id="btnEndingFirework" class="nav-btn nav-wish">✦ Havai Fişek & Fener</button>
+        <button id="btnEndingReplay" class="nav-btn nav-secondary">↺ Baştan İzle</button>
+      </div>
     </div>
 
     <!-- 2027 Wish Toast -->
@@ -71,9 +115,9 @@
     </div>
   </div>
 
-  <script src="audio.js?v=7"></script>
-  <script src="flower3d.js?v=7"></script>
-  <script src="scenes.js?v=7"></script>
-  <script src="main.js?v=7"></script>
+  <script src="audio.js?v=8"></script>
+  <script src="flower3d.js?v=8"></script>
+  <script src="scenes.js?v=8"></script>
+  <script src="main.js?v=8"></script>
 </body>
 </html>

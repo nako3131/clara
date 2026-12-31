@@ -283,70 +283,84 @@ function drawClara(ctx, x, y, scale, t, opts = {}) {
   ctx.restore();
 }
 
-// ── GUNSIO (Nako's Informant Friend — Slate-Teal Streetwear Hoodie + Short Messy Hair + Phone) ──
+// ── GUNSIO (Red-Haired Girl Informant — Vibrant Crimson-Ginger Long Hair + Chic Dark Jacket + Phone) ──
 function drawGunsio(ctx, x, y, scale, t, opts = {}) {
   const { facing = 1, walking = false, running = false, holdingPhone = true, excited = false } = opts;
 
   ctx.save();
   ctx.translate(x, y);
-  const p = 2.65 * scale;
+  const p = 2.6 * scale;
   const dir = facing;
 
   const spd = running ? 11 : 6.4;
   const bob = (walking || running)
-    ? Math.abs(Math.sin(t * spd)) * -p * 1.1
+    ? Math.abs(Math.sin(t * spd)) * -p * 1.05
     : excited
       ? Math.abs(Math.sin(t * 7.5)) * -p * 0.8
       : Math.sin(t * 2.1 + 1.4) * p * 0.22;
-  const stride = (walking || running) ? Math.sin(t * spd) * p * 2.8 : 0;
+  const stride = (walking || running) ? Math.sin(t * spd) * p * 2.6 : 0;
+  const hairSway = Math.sin(t * 3.1 + 0.5) * p * 1.05;
 
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(0, 0, p * 5.6, p * 1.35, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, p * 5.4, p * 1.35, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.translate(0, bob);
   ctx.scale(dir, 1);
 
-  // Dark cargo pants & grey sneakers
-  px(ctx, -p * 2.2 + stride * 0.55, -p * 9.4, p * 2.0, p * 8.2, '#1d2229');
-  px(ctx,  p * 0.4 - stride * 0.55, -p * 9.4, p * 2.0, p * 8.2, '#252b33');
-  px(ctx, -p * 2.3 + stride * 0.55, -p * 1.5, p * 2.7, p * 1.4, '#c4cddb');
-  px(ctx,  p * 0.3 - stride * 0.55, -p * 1.5, p * 2.7, p * 1.4, '#cfd8e6');
+  // Flowing long vibrant RED / CRIMSON-GINGER hair back layer!
+  px(ctx, -p * 4.8 - hairSway * 0.5, -p * 24.8, p * 4.2, p * 14.8, '#8f171b');
+  px(ctx, -p * 5.6 - hairSway * 0.8, -p * 19.6, p * 2.6, p * 11.2, '#b82524');
+  // Bright copper-crimson highlights in her red hair
+  px(ctx, -p * 4.0 - hairSway * 0.55, -p * 23.0, p * 1.1, p * 11.0, '#de4633');
+  px(ctx, -p * 4.9 - hairSway * 0.75, -p * 17.8, p * 0.85, p * 7.4, '#f06746');
 
-  // Slate-teal streetwear hoodie (visually super distinct from Nako's all-black!)
-  px(ctx, -p * 3.5, -p * 19.8, p * 7.0, p * 10.8, '#233b42');
-  px(ctx, -p * 3.0, -p * 19.4, p * 5.8, p * 10.0, '#2e4d57');
-  // White hoodie drawstrings
-  px(ctx, -p * 0.6, -p * 18.8, p * 0.55, p * 3.2, '#dce8ed');
-  px(ctx,  p * 0.8, -p * 18.8, p * 0.55, p * 3.2, '#dce8ed');
+  // Legs & dark boots
+  px(ctx, -p * 1.9 + stride * 0.5, -p * 8.4, p * 1.6, p * 7.6, '#f6d5c4');
+  px(ctx,  p * 0.5 - stride * 0.5, -p * 8.4, p * 1.6, p * 7.6, '#e8c4b0');
+  px(ctx, -p * 2.0 + stride * 0.5, -p * 1.5, p * 2.3, p * 1.5, '#19141d');
+  px(ctx,  p * 0.4 - stride * 0.5, -p * 1.5, p * 2.3, p * 1.5, '#221a26');
+
+  // Stylish dark-emerald cropped jacket + black skirt (complements her red hair beautifully!)
+  px(ctx, -p * 3.0, -p * 19.0, p * 6.0, p * 6.8, '#1a3836');
+  px(ctx, -p * 3.9, -p * 12.6, p * 7.8, p * 5.2, '#171721');
+  px(ctx, -p * 3.0, -p * 13.0, p * 6.0, p * 0.85, '#c9382e'); // matching crimson belt accent
+  px(ctx, -p * 1.2, -p * 18.4, p * 2.6, p * 5.4, '#244d49');
 
   // Arm holding glowing phone
   if (holdingPhone) {
-    px(ctx, p * 1.6, -p * 17.8, p * 4.6, p * 1.8, '#2e4d57');
-    px(ctx, p * 5.8, -p * 18.0, p * 1.4, p * 1.5, '#ecc5ad');
-    px(ctx, p * 6.5, -p * 20.6, p * 1.8, p * 3.2, '#161d2e');
-    px(ctx, p * 6.7, -p * 20.2, p * 1.4, p * 2.4, '#7ef0c0');
+    px(ctx, p * 1.5, -p * 17.6, p * 4.4, p * 1.6, '#244d49');
+    px(ctx, p * 5.5, -p * 17.8, p * 1.3, p * 1.4, '#f8d9c8');
+    px(ctx, p * 6.2, -p * 20.4, p * 1.7, p * 3.0, '#161d2e');
+    px(ctx, p * 6.4, -p * 20.0, p * 1.3, p * 2.2, '#7ef0c0');
   } else {
-    px(ctx, -p * 1.2, -p * 18.2, p * 1.8, p * 7.0, '#29454e');
+    px(ctx, -p * 1.0, -p * 17.8, p * 1.6, p * 6.4, '#244d49');
   }
 
   // Neck & Head
-  px(ctx, -p * 1.0, -p * 21.3, p * 2.0, p * 1.8, '#dfb59d');
-  const headY = -p * 26.5;
-  px(ctx, -p * 2.4, headY, p * 5.2, p * 5.5, '#ecc5ad');
-  px(ctx, -p * 2.2, headY + p * 4.5, p * 4.6, p * 0.9, '#dbaf96');
+  px(ctx, -p * 0.9, -p * 20.6, p * 1.8, p * 1.8, '#ecc4b0');
+  const headY = -p * 25.8;
+  px(ctx, -p * 2.4, headY, p * 5.0, p * 5.4, '#fae0d0');
+  px(ctx, -p * 2.2, headY + p * 4.4, p * 4.6, p * 0.95, '#ecc4b0');
+  // Soft rosy blush
+  px(ctx, p * 0.3, headY + p * 3.1, p * 1.4, p * 0.8, 'rgba(255, 128, 148, 0.45)');
 
-  // Short messy dark-brown hair
-  px(ctx, -p * 3.0, headY - p * 1.8, p * 6.2, p * 2.5, '#2b1e19');
-  px(ctx, -p * 2.4, headY - p * 2.6, p * 4.6, p * 1.4, '#3b2922');
-  px(ctx, -p * 3.0, headY + p * 0.4, p * 1.2, p * 2.2, '#2b1e19');
-  px(ctx,  p * 1.4, headY - p * 1.4, p * 1.8, p * 1.2, '#47322a');
+  // Vibrant RED hair crown, side-swept bangs & face-framing lock
+  px(ctx, -p * 3.3, headY - p * 1.6, p * 6.5, p * 2.4, '#a61c20');
+  px(ctx, -p * 2.0, headY - p * 1.4, p * 4.0, p * 1.2, '#d93829');
+  px(ctx,  p * 0.4, headY - p * 0.8, p * 1.9, p * 1.1, '#ef6042');
+  px(ctx, -p * 2.7, headY + p * 0.4, p * 1.6, p * 6.2, '#b82524');
+  px(ctx, -p * 2.2, headY + p * 0.9, p * 0.75, p * 5.0, '#e35136');
 
-  // Eye & mouth (no glasses)
-  px(ctx, p * 1.1, headY + p * 2.2, p * 0.85, p * 0.85, '#191418');
-  px(ctx, p * 0.9, headY + p * 4.0, p * 1.3, p * 0.55, '#a8695e');
+  // Expressive eye with dark lashes & bright sparkle
+  px(ctx, p * 0.35, headY + p * 1.95, p * 1.6, p * 0.45, '#191016');
+  px(ctx, p * 0.75, headY + p * 2.25, p * 0.95, p * 0.9, '#2b4f3a'); // green-hazel eyes!
+  px(ctx, p * 1.1,  headY + p * 2.35, p * 0.35, p * 0.35, '#ffffff');
+
+  // Soft coral-rose lips
+  px(ctx, p * 0.8, headY + p * 4.0, p * 1.35, p * 0.65, '#d65a6e');
 
   ctx.restore();
   ctx.restore();
@@ -491,7 +505,125 @@ class StoryRenderer {
     }));
     this.lanterns = [];
     this.sparks = [];
+    this.flowerData = this.createFlowerSceneData();
     this.resize();
+  }
+
+  createFlowerSceneData() {
+    // 90+ languages "i love you" phrases for the 3D Heart Cloud (exact slovami.uz Reel!)
+    const phrases = [
+      'i love you', 'seni seviyorum', 'seni sevaman', 'te quiero', 'je t\'aime', 'ich liebe dich',
+      '愛してる', '사랑해', 'я люблю тебя', 'ti amo', 'eu te amo', 'nakupenda', 'szeretlek',
+      'miluji tě', 'jag älskar dig', 'ik hou van jou', 'mahal kita', 'أحبك', 'σ\' αγαπώ',
+      'te iubesc', 'kocham cię', 'rakastan sinua', 'anh yêu em', 'ฉันรักคุณ', 'wo ai ni',
+      't\'estimo', 'volim te', 'te sakam', 'ma armastan sind', 'es tevi mīlu', 'aš tave myliu',
+      'ég elska þig', 'tá grá agam duit', 'aloha wau iā ʻoe', 'jeg elsker deg', 'jeg elsker dig',
+      'lubię cię', 'obicham te', 'я тебе кохаю', 'მიყვარხარ', 'սիրում եմ քեզ', 'mən səni sevirəm',
+      'мен сені жақсы көремін', 'men seni süyöm', 'دوستت دارم', 'אני אוהב אותך', 'मैं तुमसे प्यार करता हूँ',
+      'আমি তোমায় ভালোবাসি', 'நான் உன்னை காதலிக்கிறேன்', 'aku cinta kamu', 'saya sayang awak',
+      'te dua', 'ljubim te', 'ľúbim ťa', 'te amo', 'mi amas vin', 'ti voglio bene',
+      'maite zaitut', 'quérote', 't\'aim', 'ngiyakuthanda', 'ke a go rata', 'ina son ki',
+      'mo nifẹ rẹ', 'ahuru m gi n\'anya', 'ek is lief vir jou', 'rwy\'n dy garu di', 'tha gaol agam ort',
+      'ech hunn dech gär', 'ik hâld fan dy', 'i luv u', 'ti amo tanto', 'je t\'adore',
+      'seni çok seviyorum', 'te quiero mucho', 'я люблю', '사랑해요', '大好き', '我爱你',
+    ];
+
+    // Volumetric 3D heart point cloud for the phrases
+    const heartWords = [];
+    for (let i = 0; i < 82; i++) {
+      const u = (i / 82) * Math.PI * 2 + (hash(i * 17.3) - 0.5) * 0.25;
+      const shell = 0.26 + Math.pow(hash(i * 41.7), 0.65) * 0.78;
+      const hx = 16 * Math.pow(Math.sin(u), 3) * shell;
+      const hy = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * shell;
+      // Volumetric thickness greatest near center, tapering to 0 at edges
+      const maxZ = (1 - shell * 0.62) * 8.5;
+      const hz = (hash(i * 73.1) - 0.5) * 2 * maxZ;
+      heartWords.push({
+        text: phrases[i % phrases.length],
+        x: hx * 7.8,
+        y: hy * 7.8,
+        z: hz * 7.8,
+        shell,
+        size: 8.5 + (1 - shell) * 4.5 + hash(i * 29.9) * 2.5,
+        phase: hash(i * 97.1) * 6.28,
+      });
+    }
+
+    // 6 concentric tiers of overlapping faceted wireframe rose petals (matches final_step_103.png!)
+    const tiers = [
+      { count: 5,  openMax: 0.22, len: 34,  wid: 24,  delay: 0.00, yOff: -12, pink: '#ff42a8', rim: '#ffe3f3' },
+      { count: 6,  openMax: 0.42, len: 52,  wid: 36,  delay: 0.14, yOff: -8,  pink: '#ff2b95', rim: '#ffd9ef' },
+      { count: 7,  openMax: 0.64, len: 74,  wid: 50,  delay: 0.28, yOff: -2,  pink: '#f5218a', rim: '#ffd6ee' },
+      { count: 8,  openMax: 0.85, len: 98,  wid: 62,  delay: 0.44, yOff:  4,  pink: '#e81b80', rim: '#ffcee8' },
+      { count: 9,  openMax: 1.05, len: 120, wid: 74,  delay: 0.60, yOff: 10,  pink: '#d41774', rim: '#ffc4e4' },
+      { count: 10, openMax: 1.24, len: 140, wid: 82,  delay: 0.76, yOff: 16,  pink: '#b81265', rim: '#ffb8de' },
+    ];
+    const petals = [];
+    tiers.forEach((tier, ti) => {
+      for (let i = 0; i < tier.count; i++) {
+        const angle = (i / tier.count) * Math.PI * 2 + ti * 0.52 + (hash(ti * 31 + i * 7) - 0.5) * 0.16;
+        // Polygonal scalloped rim offsets so every petal has crisp faceted notches like the Reel!
+        const notches = [];
+        for (let k = 0; k <= 7; k++) {
+          const edge = Math.abs(k / 7 - 0.5) * 2; // 0 at center, 1 at sides
+          const cup = 1 - edge * edge * 0.22;
+          const jag = (hash(ti * 101 + i * 19 + k * 13) - 0.5) * 0.14;
+          notches.push(cup + jag);
+        }
+        petals.push({
+          ti,
+          angle,
+          openMax: tier.openMax,
+          len: tier.len * (0.94 + hash(ti * 43 + i * 11) * 0.12),
+          wid: tier.wid * (0.92 + hash(ti * 61 + i * 17) * 0.16),
+          delay: tier.delay + (i / tier.count) * 0.14,
+          yOff: tier.yOff,
+          pink: tier.pink,
+          rim: tier.rim,
+          notches,
+          twist: (hash(ti * 71 + i * 23) - 0.5) * 0.18,
+        });
+      }
+    });
+
+    // Sparse 4-point cross stars & dust specks for pure-black space canvas
+    const crossStars = Array.from({ length: 46 }, (_, i) => ({
+      x: hash(i * 23.9),
+      y: hash(i * 59.1),
+      isCross: i % 3 === 0,
+      size: i % 3 === 0 ? 4 + hash(i * 83.7) * 5.5 : 1.2 + hash(i * 41.3) * 1.4,
+      phase: hash(i * 97.3) * 6.28,
+    }));
+
+    // Exact 24-line bottom-left typing code from the slovami.uz Reel!
+    const codeLines = [
+      { n: 1,  t: 0.2,  tokens: [['// i love you, in every language', '#7a7e8f']] },
+      { n: 2,  t: 0.55, tokens: [['const ', '#f47296'], ['words = {', '#e2e6f0']] },
+      { n: 3,  t: 0.85, tokens: [['  en', '#82c4d6'], [': ', '#c2c8d6'], ['"i love you"', '#f5c28b'], [',', '#c2c8d6']] },
+      { n: 4,  t: 1.15, tokens: [['  tr', '#82c4d6'], [': ', '#c2c8d6'], ['"seni seviyorum"', '#f5c28b'], [',', '#c2c8d6']] },
+      { n: 5,  t: 1.45, tokens: [['  fr', '#82c4d6'], [': ', '#c2c8d6'], ['"je t\'aime"', '#f5c28b'], [',', '#c2c8d6']] },
+      { n: 6,  t: 1.75, tokens: [['  ja', '#82c4d6'], [': ', '#c2c8d6'], ['"愛してる"', '#f5c28b'], [',', '#c2c8d6']] },
+      { n: 7,  t: 2.05, tokens: [['  ar', '#82c4d6'], [': ', '#c2c8d6'], ['"أحبك"', '#f5c28b'], [',', '#c2c8d6']] },
+      { n: 8,  t: 2.35, tokens: [['  // and 90 more', '#7a7e8f']] },
+      { n: 9,  t: 2.6,  tokens: [['}', '#e2e6f0']] },
+      { n: 10, t: 2.75, tokens: [['', '#e2e6f0']] },
+      { n: 11, t: 2.85, tokens: [['const ', '#f47296'], ['heart = ', '#e2e6f0'], ['new ', '#f47296'], ['Heart(words)', '#e2e6f0']] },
+      { n: 12, t: 3.15, tokens: [['heart.turn(', '#e2e6f0'], ['360', '#f5c28b'], [')', '#e2e6f0']] },
+      { n: 13, t: 4.3,  tokens: [['heart.beat()', '#e2e6f0']] },
+      { n: 14, t: 4.8,  tokens: [['', '#e2e6f0']] },
+      { n: 15, t: 4.95, tokens: [['// she likes flowers', '#7a7e8f']] },
+      { n: 16, t: 5.2,  tokens: [['const ', '#f47296'], ['flower = heart.fold()', '#e2e6f0']] },
+      { n: 17, t: 5.8,  tokens: [['flower.stem.grow()', '#e2e6f0']] },
+      { n: 18, t: 6.9,  tokens: [['flower.bloom()', '#e2e6f0']] },
+      { n: 19, t: 7.3,  tokens: [['', '#e2e6f0']] },
+      { n: 20, t: 7.45, tokens: [['for ', '#f47296'], ['(', '#e2e6f0'], ['const ', '#f47296'], ['petal ', '#e2e6f0'], ['of ', '#f47296'], ['flower) {', '#e2e6f0']] },
+      { n: 21, t: 7.9,  tokens: [['  petal.open(', '#e2e6f0'], ['"slowly"', '#f5c28b'], [')', '#e2e6f0']] },
+      { n: 22, t: 8.45, tokens: [['}', '#e2e6f0']] },
+      { n: 23, t: 9.4,  tokens: [['', '#e2e6f0']] },
+      { n: 24, t: 9.7,  tokens: [['send(flower, clara)', '#e2e6f0']] },
+    ];
+
+    return { heartWords, petals, crossStars, codeLines };
   }
 
   resize() {
@@ -609,6 +741,9 @@ class StoryRenderer {
         break;
       case 'wish2027':
         this.drawWish2027Scene(ctx, w, h, groundY, s, t, isMobile);
+        break;
+      case 'flower':
+        this.drawFlowerScene(ctx, w, h, t, isMobile);
         break;
     }
 
@@ -1107,6 +1242,437 @@ class StoryRenderer {
         border: 'rgba(232, 141, 163, 0.9)',
         fontSize: fSize,
       });
+    }
+  }
+
+  // ── SCENE 7: EXACT slovami.uz (DhiIZJ1Tbmg) Wireframe Heart -> Hatched Neon-Pink Rose Finale ──
+  drawFlowerScene(ctx, w, h, t, isMobile) {
+    const fd = this.flowerData;
+
+    // 1) Pure black #000000 canvas + subtle radial crimson/magenta ambient aura
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const roseY = isMobile ? h * 0.37 : h * 0.39;
+    const unit = isMobile ? Math.min(w / 370, h / 720) : Math.min(w / 620, h / 740);
+
+    // Subtle soft radial magenta glow behind the heart / rose core
+    const glowCenterY = t < 5.0 ? h * 0.44 : roseY;
+    const aura = ctx.createRadialGradient(cx, glowCenterY, 8, cx, glowCenterY, 210 * unit);
+    aura.addColorStop(0, 'rgba(255, 36, 138, 0.24)');
+    aura.addColorStop(0.5, 'rgba(165, 16, 86, 0.08)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2) Sparse twinkling 4-point white cross stars (+) & pinpoint dust specks
+    for (const st of fd.crossStars) {
+      const sx = st.x * w;
+      const sy = st.y * h;
+      const tw = 0.28 + 0.72 * Math.abs(Math.sin(t * 1.6 + st.phase));
+      ctx.globalAlpha = tw;
+      if (st.isCross) {
+        const r = st.size * (0.75 + 0.25 * tw);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(sx - r, sy);
+        ctx.lineTo(sx + r, sy);
+        ctx.moveTo(sx, sy - r);
+        ctx.lineTo(sx, sy + r);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sx - 1, sy - 1, 2, 2);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sx, sy, st.size, st.size);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 3) Phase 1–2: Top monospace intro caption ("i learned to say it / in 90+ languages")
+    if (t < 5.3) {
+      const capA = smoothstep(0.15, 0.7, t) * (1 - smoothstep(4.5, 5.2, t));
+      ctx.save();
+      ctx.globalAlpha = capA;
+      ctx.fillStyle = '#f2f3f7';
+      ctx.font = `400 ${isMobile ? 14 : 17}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('i learned to say it', cx, isMobile ? h * 0.14 : h * 0.13);
+      ctx.fillText('in 90+ languages', cx, isMobile ? h * 0.14 + 22 : h * 0.13 + 25);
+      ctx.restore();
+    }
+
+    // 4) Phase 1–3a (0s -> 6.1s): 3D Typography Particle Heart -> turn(360) -> beat() -> fold()!
+    if (t < 6.2) {
+      const heartAppear = smoothstep(0.1, 1.0, t);
+      const turnP = smoothstep(3.15, 4.35, t);
+      const rotY = turnP * Math.PI * 2 + Math.sin(t * 0.8) * 0.08;
+
+      // Double lub-dub heartbeat between 4.3s and 5.05s
+      let beatScale = 1.0;
+      if (t >= 4.3 && t < 5.1) {
+        const bt = (t - 4.3) / 0.8;
+        beatScale = 1 + Math.sin(bt * Math.PI * 2) * Math.exp(-bt * 1.4) * 0.16;
+      }
+
+      // Folding inward into the rose bud cone (5.05s -> 6.15s)
+      const foldP = smoothstep(5.05, 6.1, t);
+      const heartAlpha = heartAppear * (1 - smoothstep(5.75, 6.15, t));
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const heartCenterY = lerp(h * 0.44, roseY, foldP);
+
+      // Project & depth-sort phrases for true 3D turn(360) volume!
+      const projected = [];
+      for (const hw of fd.heartWords) {
+        // Compress toward tight rose-bud cone as foldP -> 1
+        const fx = hw.x * (1 - foldP * 0.84) * beatScale * unit;
+        const fy = hw.y * (1 - foldP * 0.62) * beatScale * unit;
+        const fz = hw.z * (1 - foldP * 0.82) * beatScale * unit;
+
+        const rx = fx * cosY - fz * sinY;
+        const rz = fx * sinY + fz * cosY;
+        const persp = 460 / (460 - rz);
+        projected.push({
+          text: hw.text,
+          px: cx + rx * persp,
+          py: heartCenterY + fy * persp,
+          z: rz,
+          scale: persp,
+          shell: hw.shell,
+          size: hw.size * unit * persp * (1 - foldP * 0.3),
+          phase: hw.phase,
+        });
+      }
+      projected.sort((a, b) => a.z - b.z);
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const item of projected) {
+        const depthA = clamp(0.32 + (item.z + 90) / 180, 0.25, 1);
+        const tw = 0.82 + 0.18 * Math.sin(t * 3.0 + item.phase);
+        ctx.globalAlpha = heartAlpha * depthA * tw;
+        // Brightest pale rose-white at inner core, hot pink mid, deep plum at outer edge
+        if (item.shell < 0.46) ctx.fillStyle = '#ffe0f2';
+        else if (item.shell < 0.72) ctx.fillStyle = '#ff54ac';
+        else ctx.fillStyle = '#b8256e';
+
+        ctx.font = `400 ${Math.max(6.5, item.size).toFixed(1)}px "JetBrains Mono", monospace`;
+        ctx.fillText(item.text, item.px, item.py);
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // 5) Phase 3b–5 (5.75s+): flower.stem.grow() — Sketchy Sage-Mint Wireframe Stem & 2 Herringbone Leaves!
+    if (t >= 5.7) {
+      const stemP = smoothstep(5.75, 7.05, t);
+      const leafLP = smoothstep(6.2, 7.15, t);
+      const leafRP = smoothstep(6.45, 7.35, t);
+      const stemTopY = roseY + 48 * unit;
+      const stemLen = (isMobile ? 250 : 275) * unit * stemP;
+      const stemSw = Math.sin(t * 0.9) * 3.5 * unit;
+
+      // Vertical organic sketchy stem bundle (dark green + sage-mint highlights, fading softly at bottom!)
+      ctx.save();
+      for (let i = 0; i < 8; i++) {
+        const ox = (i - 3.5) * 1.45 * unit;
+        const grad = ctx.createLinearGradient(cx, stemTopY, cx, stemTopY + Math.max(10, stemLen));
+        const baseCol = i % 3 === 0 ? 'rgba(162, 212, 196, 0.72)' : i % 2 === 0 ? 'rgba(116, 174, 154, 0.62)' : 'rgba(54, 96, 80, 0.75)';
+        grad.addColorStop(0, baseCol);
+        grad.addColorStop(0.72, baseCol);
+        grad.addColorStop(1, 'rgba(40, 75, 62, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = i % 3 === 0 ? 0.95 : 1.15;
+        ctx.beginPath();
+        ctx.moveTo(cx + ox, stemTopY);
+        ctx.quadraticCurveTo(
+          cx + ox + stemSw * 0.6 + (hash(i * 19) - 0.5) * 4 * unit,
+          stemTopY + stemLen * 0.5,
+          cx + ox * 0.7 + stemSw,
+          stemTopY + stemLen
+        );
+        ctx.stroke();
+      }
+
+      // Helper to draw a pointed wireframe herringbone rose leaf (matching final_step_103.png!)
+      const drawWireLeaf = (anchorX, anchorY, dirX, dirY, length, growP) => {
+        if (growP <= 0.02) return;
+        const L = length * growP;
+        const ang = Math.atan2(dirY, dirX);
+        ctx.save();
+        ctx.translate(anchorX, anchorY);
+        ctx.rotate(ang);
+
+        // Central midrib
+        ctx.strokeStyle = 'rgba(176, 224, 206, 0.85)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(L * 0.5, -L * 0.08, L, 0);
+        ctx.stroke();
+
+        // Pointed upper & lower leaf outline edges
+        ctx.strokeStyle = 'rgba(155, 208, 190, 0.78)';
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(L * 0.45, -L * 0.34, L, 0);
+        ctx.quadraticCurveTo(L * 0.45,  L * 0.30, 0, 0);
+        ctx.stroke();
+
+        // Dense diagonal herringbone hatching strokes + glowing edge vertices!
+        const ribs = 11;
+        for (let k = 1; k < ribs; k++) {
+          const u = k / ribs;
+          const x0 = u * L * 0.92;
+          const yMid = -Math.sin(u * Math.PI) * L * 0.04;
+          const halfW = Math.sin(u * Math.PI) * L * 0.21;
+          const xTip = clamp(x0 + L * 0.14, 0, L);
+
+          ctx.strokeStyle = k % 2 === 0 ? 'rgba(162, 214, 196, 0.58)' : 'rgba(92, 148, 128, 0.65)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(x0, yMid);
+          ctx.lineTo(xTip, yMid - halfW);
+          ctx.moveTo(x0, yMid);
+          ctx.lineTo(xTip, yMid + halfW * 0.88);
+          ctx.stroke();
+
+          // Tiny glowing vertex dots on leaf rim
+          ctx.fillStyle = 'rgba(225, 250, 240, 0.85)';
+          ctx.fillRect(xTip - 0.8, yMid - halfW - 0.8, 1.6, 1.6);
+          ctx.fillRect(xTip - 0.8, yMid + halfW * 0.88 - 0.8, 1.6, 1.6);
+        }
+        ctx.restore();
+      };
+
+      // Left leaf angling up-left (exact placement from final_step_103.png!)
+      drawWireLeaf(cx - 4 * unit, stemTopY + 34 * unit, -0.82, 0.58, 78 * unit, leafLP);
+      // Right leaf slightly lower angling down-right
+      drawWireLeaf(cx + 4 * unit, stemTopY + 74 * unit, 0.84, 0.55, 76 * unit, leafRP);
+      ctx.restore();
+    }
+
+    // 6) Phase 3c–5 (5.4s+): Wireframe Hatched Neon-Pink Rose Bud -> Slow Petal-by-Petal Bloom!
+    if (t >= 5.35) {
+      const budIn = smoothstep(5.35, 6.1, t);
+      const bloomGlobal = smoothstep(6.95, 10.6, t);
+      const gentleSpin = Math.sin(t * 0.45) * 0.14;
+
+      ctx.save();
+      ctx.translate(cx, roseY);
+
+      // Radiant hot-pink core glow inside the rose center
+      const coreGlowR = lerp(42, 92, bloomGlobal) * unit;
+      const cg = ctx.createRadialGradient(0, -14 * unit, 4, 0, -14 * unit, coreGlowR);
+      cg.addColorStop(0, `rgba(255, 58, 165, ${0.58 * budIn})`);
+      cg.addColorStop(0.55, `rgba(225, 20, 120, ${0.24 * budIn})`);
+      cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, -14 * unit, coreGlowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw petals from outermost back-facing to innermost glowing core for luminous depth!
+      // Sort petals so outer/back petals draw first and tight hot-pink center stays radiant
+      for (let pi = fd.petals.length - 1; pi >= 0; pi--) {
+        const pt = fd.petals[pi];
+        const localOpen = smoothstep(pt.delay * 0.85, pt.delay * 0.85 + 0.48, bloomGlobal);
+        // Starts tightly folded upright as a glowing inverted cone, then opens slowly outward!
+        const spread = lerp(0.14, pt.openMax, localOpen);
+        const az = pt.angle + gentleSpin;
+
+        // 3D foreshortening of each petal projected into 2D rose head (wider horizontally, cupped upward!)
+        const dirX = Math.cos(az);
+        const dirY = Math.sin(az) * 0.68; // elliptical top-down 3/4 view just like the Reel!
+        const baseX = dirX * (6 + pt.ti * 4.2) * unit;
+        const baseY = (pt.yOff * (0.4 + 0.6 * localOpen) + dirY * (4 + pt.ti * 3.0)) * unit;
+
+        const reach = pt.len * lerp(0.46, 1.0, localOpen) * unit;
+        const halfSpan = pt.wid * lerp(0.32, 0.56, localOpen) * unit;
+
+        // Petal outward vector & perpendicular tangent vector
+        const tipX = baseX + dirX * reach * spread;
+        const tipY = baseY + (dirY * spread - (1 - spread * 0.58) * 0.85) * reach;
+        const perpX = -Math.sin(az);
+        const perpY = Math.cos(az) * 0.62;
+
+        // Compute the 8 faceted outer rim vertices of this petal
+        const rimPts = [];
+        const basePts = [];
+        const ribCount = 7;
+        for (let k = 0; k <= ribCount; k++) {
+          const sFrac = (k / ribCount - 0.5) * 2; // -1 .. +1
+          const notch = pt.notches[k];
+          const bX = baseX + perpX * sFrac * halfSpan * 0.28;
+          const bY = baseY + perpY * sFrac * halfSpan * 0.28;
+          const rX = lerp(baseX, tipX, notch) + perpX * sFrac * halfSpan * notch;
+          const rY = lerp(baseY, tipY, notch) + perpY * sFrac * halfSpan * notch;
+          basePts.push([bX, bY]);
+          rimPts.push([rX, rY]);
+        }
+
+        // 1) Parallel longitudinal hatching strokes radiating from base to rim (signature Reel look!)
+        ctx.globalAlpha = budIn * (pt.ti <= 1 ? 0.88 : 0.66);
+        ctx.strokeStyle = pt.pink;
+        ctx.lineWidth = pt.ti <= 1 ? 1.05 : 0.9;
+        ctx.beginPath();
+        for (let k = 0; k <= ribCount; k++) {
+          ctx.moveTo(basePts[k][0], basePts[k][1]);
+          ctx.lineTo(rimPts[k][0], rimPts[k][1]);
+        }
+        // Subtle mid-petal cross-facet chord for wireframe mesh depth
+        for (let k = 0; k < ribCount; k++) {
+          const m1x = lerp(basePts[k][0], rimPts[k][0], 0.62);
+          const m1y = lerp(basePts[k][1], rimPts[k][1], 0.62);
+          const m2x = lerp(basePts[k + 1][0], rimPts[k + 1][0], 0.62);
+          const m2y = lerp(basePts[k + 1][1], rimPts[k + 1][1], 0.62);
+          ctx.moveTo(m1x, m1y);
+          ctx.lineTo(m2x, m2y);
+        }
+        ctx.stroke();
+
+        // 2) Crisp white-pink segmented outer rim polyline + glowing dot vertices!
+        ctx.globalAlpha = budIn * (pt.ti <= 1 ? 0.92 : 0.78);
+        ctx.strokeStyle = pt.rim;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        for (let k = 0; k <= ribCount; k++) {
+          if (k === 0) ctx.moveTo(rimPts[k][0], rimPts[k][1]);
+          else ctx.lineTo(rimPts[k][0], rimPts[k][1]);
+        }
+        ctx.stroke();
+
+        // Bright pinpoint white-pink vertices along rim corners
+        ctx.fillStyle = '#ffffff';
+        for (let k = 0; k <= ribCount; k += 2) {
+          ctx.fillRect(rimPts[k][0] - 0.85, rimPts[k][1] - 0.85, 1.7, 1.7);
+        }
+      }
+
+      // Luminous tightly-wound hot-pink inner spiral bud heart
+      ctx.globalAlpha = budIn * 0.95;
+      ctx.strokeStyle = '#ff8fd2';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      for (let i = 0; i < 38; i++) {
+        const ang = i * 0.42 + gentleSpin * 2;
+        const r = i * 0.78 * unit;
+        const sx = Math.cos(ang) * r;
+        const sy = -18 * unit + Math.sin(ang) * r * 0.72;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // 7) Bottom-left live typing JS code block (Lines 1–24 with scrolling fade + hot-pink block cursor █!)
+    if (t < 11.4) {
+      const codeBlockAlpha = 1 - smoothstep(10.35, 11.3, t);
+      const visibleLines = fd.codeLines.filter((ln) => t >= ln.t);
+      const maxShown = isMobile ? 8 : 10;
+      const sliceStart = Math.max(0, visibleLines.length - maxShown);
+      const shown = visibleLines.slice(sliceStart);
+
+      const codeX = isMobile ? 16 : Math.max(24, w * 0.5 - 240);
+      const lineH = isMobile ? 15.5 : 17.5;
+      const baseBottomY = h - (isMobile ? 86 : 92);
+      const fontSize = isMobile ? 10.5 : 12;
+
+      ctx.save();
+      ctx.font = `400 ${fontSize}px "JetBrains Mono", monospace`;
+      ctx.textBaseline = 'middle';
+
+      shown.forEach((ln, idx) => {
+        const y = baseBottomY - (shown.length - 1 - idx) * lineH;
+        // Older lines near the top fade out smoothly just like the Reel!
+        const ageFade = idx === 0 && shown.length >= maxShown ? 0.28 : idx === 1 && shown.length >= maxShown ? 0.55 : 1;
+        ctx.globalAlpha = codeBlockAlpha * ageFade;
+
+        // Dimmed line number
+        ctx.fillStyle = '#4e5466';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(ln.n), codeX + 18, y);
+
+        // Typing reveal on the active newest line!
+        const isLast = idx === shown.length - 1;
+        const fullText = ln.tokens.map((tk) => tk[0]).join('');
+        const charsAllowed = isLast ? Math.floor((t - ln.t) * 42) : fullText.length;
+
+        ctx.textAlign = 'left';
+        let curX = codeX + 28;
+        let consumed = 0;
+        for (const [txt, col] of ln.tokens) {
+          if (consumed >= charsAllowed) break;
+          const part = txt.slice(0, Math.max(0, charsAllowed - consumed));
+          ctx.fillStyle = col;
+          ctx.fillText(part, curX, y);
+          curX += ctx.measureText(part).width;
+          consumed += txt.length;
+        }
+
+        // Solid hot-pink block cursor █ on the currently typing line!
+        if (isLast && Math.floor(t * 3.5) % 2 === 0) {
+          ctx.fillStyle = '#ff2e93';
+          ctx.fillRect(curX + 2, y - fontSize * 0.48, fontSize * 0.56, fontSize * 0.96);
+        }
+      });
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // 8) Ending centered monospace typewriter caption right below the rose: "just to tell you ♥"
+    if (t >= 11.15) {
+      const phrase = 'just to tell you ';
+      const typedCount = Math.min(phrase.length, Math.floor((t - 11.15) * 14));
+      const typed = phrase.slice(0, typedCount);
+      const heartA = smoothstep(12.65, 13.3, t);
+      const captionY = roseY + (isMobile ? 196 : 215) * unit;
+
+      ctx.save();
+      ctx.font = `400 ${isMobile ? 15 : 18}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const tw = ctx.measureText(typed).width;
+      ctx.fillStyle = '#eef0f6';
+      ctx.fillText(typed, cx - (heartA > 0 ? 8 : 0), captionY);
+
+      // Thin vertical bar cursor while typing
+      if (typedCount < phrase.length || t < 12.65) {
+        if (Math.floor(t * 3.2) % 2 === 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx + tw * 0.5 + 2, captionY - 9, 1.5, 18);
+        }
+      }
+
+      // Soft glowing dark-pink / crimson heart ♥ fading in right after "just to tell you"
+      if (heartA > 0.01) {
+        const hx = cx + tw * 0.5 + 4;
+        ctx.globalAlpha = heartA;
+        const hg = ctx.createRadialGradient(hx, captionY, 1, hx, captionY, 14);
+        hg.addColorStop(0, 'rgba(220, 42, 95, 0.55)');
+        hg.addColorStop(1, 'rgba(220, 42, 95, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(hx, captionY, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#b5284c';
+        ctx.font = `600 ${isMobile ? 16 : 19}px sans-serif`;
+        ctx.fillText('♥', hx, captionY + 1);
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
     }
   }
 }

@@ -558,36 +558,54 @@ class StoryRenderer {
       }
       xs.sort((a, b) => a - b);
       for (let seg = 0; seg + 1 < xs.length; seg += 2) {
-        const xL = xs[seg] + 1.4;
-        const xR = xs[seg + 1] - 1.4;
+        const xL = xs[seg] + 1.0;
+        const xR = xs[seg + 1] - 1.0;
         const span = xR - xL;
-        if (span < 1.5) continue;
-        // Clean non-overlapping spacing: ~7.4 heart-units per phrase
-        const cols = Math.max(1, Math.min(4, Math.floor(span / 6.8) + 1));
-        for (let c = 0; c < cols; c++) {
-          const fx = cols === 1 ? (xL + xR) * 0.5 : lerp(xL + 1.6, xR - 1.6, c / (cols - 1));
-          const normR = clamp(Math.hypot(fx / 16.5, (hy - 1.5) / 15.5), 0, 1);
-          const domeZ = Math.sqrt(Math.max(0.04, 1 - normR * normR * 0.88)) * 5.8;
+        if (span < 2.2) continue;
 
-          // Front-face phrase (crystal clear & readable!)
+        // Pack phrases by ACTUAL width so ZERO words ever collide horizontally!
+        const rowItems = [];
+        let usedW = 0;
+        for (let tries = 0; tries < 5; tries++) {
+          const cand = phrases[(pIdx + tries) % phrases.length];
+          const wUnits = Math.max(4.4, cand.length * 0.62) + 1.8;
+          if (usedW + wUnits <= span || rowItems.length === 0) {
+            if (wUnits <= span + 1.4 || rowItems.length === 0) {
+              rowItems.push({ text: cand, wUnits });
+              usedW += wUnits;
+              pIdx = (pIdx + tries + 1) % phrases.length;
+              tries = -1; // pick next fresh phrase
+              if (rowItems.length >= 3) break;
+            }
+          } else {
+            break;
+          }
+        }
+        let cursor = xL + (span - usedW) * 0.5;
+        for (const it of rowItems) {
+          const fx = cursor + it.wUnits * 0.5;
+          cursor += it.wUnits;
+          const normR = clamp(Math.hypot(fx / 16.5, (hy - 1.5) / 15.5), 0, 1);
+          const domeZ = Math.sqrt(Math.max(0.05, 1 - normR * normR * 0.88)) * 5.8;
+
           heartWords.push({
-            text: phrases[pIdx++ % phrases.length],
-            x: fx * 9.0,
-            y: hy * 9.0,
-            z: domeZ * 9.0,
+            text: it.text,
+            x: fx * 9.6,
+            y: hy * 9.4,
+            z: domeZ * 9.4,
             shell: normR,
-            size: lerp(11.8, 9.2, normR),
-            phase: hash(pIdx * 37.3) * 6.28,
+            size: lerp(11.4, 9.0, normR),
+            phase: hash((pIdx + rowItems.length) * 37.3) * 6.28,
           });
-          // Back-face phrase (adds true 3D volume & lights up cleanly during heart.turn(360)!)
-          if (domeZ > 2.2) {
+          if (domeZ > 2.4) {
+            const backTxt = phrases[pIdx++ % phrases.length];
             heartWords.push({
-              text: phrases[pIdx++ % phrases.length],
-              x: fx * 9.0,
-              y: hy * 9.0,
-              z: -domeZ * 9.0,
+              text: backTxt,
+              x: fx * 9.6,
+              y: hy * 9.4,
+              z: -domeZ * 9.4,
               shell: normR,
-              size: lerp(11.5, 9.0, normR),
+              size: lerp(11.0, 8.8, normR),
               phase: hash(pIdx * 71.9) * 6.28,
             });
           }
@@ -598,13 +616,13 @@ class StoryRenderer {
     // 7 lush concentric tiers = 62 rich overlapping 3D-curved rose petals (matches final_step_103.png 1:1!)
     // Dense longitudinal silk strokes + stippled glowing white-pink outer rims + additive blending!
     const tiers = [
-      { count: 6,  openMax: 0.24, len: 36,  wid: 34,  delay: 0.00, yOff: -14, stroke: 'rgba(255, 82, 178, 0.42)', rim: 'rgba(255, 232, 246, 0.72)' },
-      { count: 7,  openMax: 0.42, len: 54,  wid: 48,  delay: 0.12, yOff: -10, stroke: 'rgba(255, 50, 158, 0.36)', rim: 'rgba(255, 224, 242, 0.68)' },
-      { count: 8,  openMax: 0.60, len: 74,  wid: 62,  delay: 0.24, yOff: -5,  stroke: 'rgba(245, 32, 142, 0.32)', rim: 'rgba(255, 218, 238, 0.64)' },
-      { count: 9,  openMax: 0.78, len: 94,  wid: 76,  delay: 0.36, yOff:  0,  stroke: 'rgba(232, 22, 128, 0.28)', rim: 'rgba(255, 212, 235, 0.60)' },
-      { count: 10, openMax: 0.94, len: 114, wid: 88,  delay: 0.48, yOff:  5,  stroke: 'rgba(218, 18, 118, 0.25)', rim: 'rgba(255, 205, 232, 0.56)' },
-      { count: 11, openMax: 1.09, len: 132, wid: 98,  delay: 0.60, yOff: 10,  stroke: 'rgba(196, 16, 106, 0.23)', rim: 'rgba(255, 198, 228, 0.52)' },
-      { count: 11, openMax: 1.22, len: 148, wid: 106, delay: 0.72, yOff: 14,  stroke: 'rgba(176, 14, 96,  0.21)', rim: 'rgba(255, 190, 224, 0.48)' },
+      { count: 6,  openMax: 0.24, len: 36,  wid: 34,  delay: 0.00, yOff: -14, stroke: 'rgba(255, 68, 168, 0.34)', rim: 'rgba(255, 224, 242, 0.68)' },
+      { count: 7,  openMax: 0.42, len: 54,  wid: 48,  delay: 0.12, yOff: -10, stroke: 'rgba(255, 44, 152, 0.34)', rim: 'rgba(255, 220, 240, 0.66)' },
+      { count: 8,  openMax: 0.60, len: 74,  wid: 62,  delay: 0.24, yOff: -5,  stroke: 'rgba(250, 32, 144, 0.35)', rim: 'rgba(255, 216, 238, 0.66)' },
+      { count: 9,  openMax: 0.78, len: 94,  wid: 76,  delay: 0.36, yOff:  0,  stroke: 'rgba(244, 26, 136, 0.36)', rim: 'rgba(255, 214, 236, 0.65)' },
+      { count: 10, openMax: 0.94, len: 114, wid: 88,  delay: 0.48, yOff:  5,  stroke: 'rgba(236, 22, 128, 0.37)', rim: 'rgba(255, 210, 234, 0.64)' },
+      { count: 11, openMax: 1.09, len: 132, wid: 98,  delay: 0.60, yOff: 10,  stroke: 'rgba(222, 20, 120, 0.36)', rim: 'rgba(255, 204, 230, 0.62)' },
+      { count: 11, openMax: 1.22, len: 148, wid: 106, delay: 0.72, yOff: 14,  stroke: 'rgba(204, 18, 112, 0.34)', rim: 'rgba(255, 198, 226, 0.58)' },
     ];
     const petals = [];
     tiers.forEach((tier, ti) => {
@@ -1396,11 +1414,11 @@ class StoryRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (const item of projected) {
-        // Front-facing phrases are razor-sharp & super readable; back-facing phrases dim smoothly!
-        const isFront = item.z >= -8;
+        // Front-facing phrases are razor-sharp & super readable; back-facing phrases stay very subtle until spinning forward!
+        const isFront = item.z >= 0;
         const depthA = isFront
-          ? clamp(0.76 + (item.z / 70) * 0.24, 0.72, 1)
-          : clamp(0.14 + ((item.z + 70) / 70) * 0.14, 0.08, 0.25);
+          ? clamp(0.84 + (item.z / 70) * 0.16, 0.82, 1)
+          : clamp(0.05 + ((item.z + 70) / 70) * 0.08, 0.04, 0.12);
         const tw = 0.9 + 0.1 * Math.sin(t * 2.8 + item.phase);
         ctx.globalAlpha = heartAlpha * depthA * tw;
 
@@ -1539,11 +1557,11 @@ class StoryRenderer {
       // ADDITIVE BLENDING ('lighter') gives the exact luminous velvety neon-pink glow from the Reel!
       ctx.globalCompositeOperation = 'lighter';
 
-      // Soft blazing hot-pink radiant core aura
-      const coreGlowR = lerp(48, 128, bloomGlobal) * unit;
+      // Soft blazing hot-pink radiant core aura (balanced so inner silk lines stay crisp!)
+      const coreGlowR = lerp(48, 134, bloomGlobal) * unit;
       const cg = ctx.createRadialGradient(0, -10 * unit, 4, 0, -10 * unit, coreGlowR);
-      cg.addColorStop(0, `rgba(255, 42, 155, ${0.65 * budIn})`);
-      cg.addColorStop(0.42, `rgba(210, 18, 114, ${0.28 * budIn})`);
+      cg.addColorStop(0, `rgba(255, 36, 148, ${0.46 * budIn})`);
+      cg.addColorStop(0.45, `rgba(215, 18, 118, ${0.24 * budIn})`);
       cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = cg;
       ctx.beginPath();

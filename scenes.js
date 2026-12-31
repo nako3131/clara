@@ -510,88 +510,136 @@ class StoryRenderer {
   }
 
   createFlowerSceneData() {
-    // 90+ languages "i love you" phrases for the 3D Heart Cloud (exact slovami.uz Reel!)
+    // 90+ languages "i love you" — clean, legible phrases arranged on a non-overlapping 3D heart pillow!
     const phrases = [
       'i love you', 'seni seviyorum', 'seni sevaman', 'te quiero', 'je t\'aime', 'ich liebe dich',
       '愛してる', '사랑해', 'я люблю тебя', 'ti amo', 'eu te amo', 'nakupenda', 'szeretlek',
       'miluji tě', 'jag älskar dig', 'ik hou van jou', 'mahal kita', 'أحبك', 'σ\' αγαπώ',
       'te iubesc', 'kocham cię', 'rakastan sinua', 'anh yêu em', 'ฉันรักคุณ', 'wo ai ni',
       't\'estimo', 'volim te', 'te sakam', 'ma armastan sind', 'es tevi mīlu', 'aš tave myliu',
-      'ég elska þig', 'tá grá agam duit', 'aloha wau iā ʻoe', 'jeg elsker deg', 'jeg elsker dig',
-      'lubię cię', 'obicham te', 'я тебе кохаю', 'მიყვარხარ', 'սիրում եմ քեզ', 'mən səni sevirəm',
-      'мен сені жақсы көремін', 'men seni süyöm', 'دوستت دارم', 'אני אוהב אותך', 'मैं तुमसे प्यार करता हूँ',
-      'আমি তোমায় ভালোবাসি', 'நான் உன்னை காதலிக்கிறேன்', 'aku cinta kamu', 'saya sayang awak',
-      'te dua', 'ljubim te', 'ľúbim ťa', 'te amo', 'mi amas vin', 'ti voglio bene',
-      'maite zaitut', 'quérote', 't\'aim', 'ngiyakuthanda', 'ke a go rata', 'ina son ki',
-      'mo nifẹ rẹ', 'ahuru m gi n\'anya', 'ek is lief vir jou', 'rwy\'n dy garu di', 'tha gaol agam ort',
-      'ech hunn dech gär', 'ik hâld fan dy', 'i luv u', 'ti amo tanto', 'je t\'adore',
-      'seni çok seviyorum', 'te quiero mucho', 'я люблю', '사랑해요', '大好き', '我爱你',
+      'ég elska þig', 'aloha wau iā ʻoe', 'jeg elsker deg', 'jeg elsker dig', 'lubię cię',
+      'obicham te', 'я тебе кохаю', 'მიყვარხარ', 'mən səni sevirəm', 'aku cinta kamu',
+      'saya sayang awak', 'te dua', 'ljubim te', 'ľúbim ťa', 'mi amas vin', 'ti voglio bene',
+      'maite zaitut', 'quérote', 'ngiyakuthanda', 'ke a go rata', 'ina son ki', 'mo nifẹ rẹ',
+      'ek is lief vir jou', 'rwy\'n dy garu di', 'ech hunn dech gär', 'ik hâld fan dy',
+      'seni çok seviyorum', 'te quiero mucho', 'ti amo tanto', 'je t\'adore', '사랑해요', '大好き',
+      '我爱你', 'دوستت دارم', 'אני אוהב אותך', 'मैं तुमसे प्यार करता हूँ', 'আমি তোমায় ভালোবাসি',
+      'te amo', 'i luv u', 'volim te puno', 'kocham ciebie', 'milujem ťa', 'szeretlek nagyon',
+      'я люблю', 'seni sevdim', 'te amo mucho', 'je t\'aime fort', 'ich hab dich lieb',
+      't\'estimo molt', 'ti voglio tanto bene', 'eu te amo muito', 'jeg elsker dig så højt',
     ];
 
-    // Volumetric 3D heart point cloud for the phrases
-    const heartWords = [];
-    for (let i = 0; i < 82; i++) {
-      const u = (i / 82) * Math.PI * 2 + (hash(i * 17.3) - 0.5) * 0.25;
-      const shell = 0.26 + Math.pow(hash(i * 41.7), 0.65) * 0.78;
-      const hx = 16 * Math.pow(Math.sin(u), 3) * shell;
-      const hy = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * shell;
-      // Volumetric thickness greatest near center, tapering to 0 at edges
-      const maxZ = (1 - shell * 0.62) * 8.5;
-      const hz = (hash(i * 73.1) - 0.5) * 2 * maxZ;
-      heartWords.push({
-        text: phrases[i % phrases.length],
-        x: hx * 7.8,
-        y: hy * 7.8,
-        z: hz * 7.8,
-        shell,
-        size: 8.5 + (1 - shell) * 4.5 + hash(i * 29.9) * 2.5,
-        phase: hash(i * 97.1) * 6.28,
+    // Exact parametric heart lookup to place crisp, non-overlapping horizontal rows of phrases!
+    // x(u) = 16 sin^3(u), y(u) = -(13 cos u - 5 cos 2u - 2 cos 3u - cos 4u)
+    const boundary = [];
+    for (let i = 0; i < 360; i++) {
+      const u = (i / 360) * Math.PI * 2;
+      boundary.push({
+        x: 16 * Math.pow(Math.sin(u), 3),
+        y: -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)),
       });
     }
 
-    // 6 concentric tiers of overlapping faceted wireframe rose petals (matches final_step_103.png!)
+    const heartWords = [];
+    let pIdx = 0;
+    // 14 crisp horizontal rows from top heart lobes (-11.2) down to tip (+15.4)
+    const rowCount = 14;
+    for (let r = 0; r < rowCount; r++) {
+      const hy = lerp(-11.2, 15.2, r / (rowCount - 1));
+      // Find all x intervals inside the heart at this y (top lobes have 2 separate lobes!)
+      const xs = [];
+      for (let i = 0; i < boundary.length; i++) {
+        const a = boundary[i];
+        const b = boundary[(i + 1) % boundary.length];
+        if ((a.y <= hy && b.y > hy) || (b.y <= hy && a.y > hy)) {
+          const frac = (hy - a.y) / (b.y - a.y);
+          xs.push(a.x + frac * (b.x - a.x));
+        }
+      }
+      xs.sort((a, b) => a - b);
+      for (let seg = 0; seg + 1 < xs.length; seg += 2) {
+        const xL = xs[seg] + 1.4;
+        const xR = xs[seg + 1] - 1.4;
+        const span = xR - xL;
+        if (span < 1.5) continue;
+        // Clean non-overlapping spacing: ~7.4 heart-units per phrase
+        const cols = Math.max(1, Math.min(4, Math.floor(span / 6.8) + 1));
+        for (let c = 0; c < cols; c++) {
+          const fx = cols === 1 ? (xL + xR) * 0.5 : lerp(xL + 1.6, xR - 1.6, c / (cols - 1));
+          const normR = clamp(Math.hypot(fx / 16.5, (hy - 1.5) / 15.5), 0, 1);
+          const domeZ = Math.sqrt(Math.max(0.04, 1 - normR * normR * 0.88)) * 5.8;
+
+          // Front-face phrase (crystal clear & readable!)
+          heartWords.push({
+            text: phrases[pIdx++ % phrases.length],
+            x: fx * 9.0,
+            y: hy * 9.0,
+            z: domeZ * 9.0,
+            shell: normR,
+            size: lerp(11.8, 9.2, normR),
+            phase: hash(pIdx * 37.3) * 6.28,
+          });
+          // Back-face phrase (adds true 3D volume & lights up cleanly during heart.turn(360)!)
+          if (domeZ > 2.2) {
+            heartWords.push({
+              text: phrases[pIdx++ % phrases.length],
+              x: fx * 9.0,
+              y: hy * 9.0,
+              z: -domeZ * 9.0,
+              shell: normR,
+              size: lerp(11.5, 9.0, normR),
+              phase: hash(pIdx * 71.9) * 6.28,
+            });
+          }
+        }
+      }
+    }
+
+    // 7 lush concentric tiers = 62 rich overlapping 3D-curved rose petals (matches final_step_103.png 1:1!)
+    // Dense longitudinal silk strokes + stippled glowing white-pink outer rims + additive blending!
     const tiers = [
-      { count: 5,  openMax: 0.22, len: 34,  wid: 24,  delay: 0.00, yOff: -12, pink: '#ff42a8', rim: '#ffe3f3' },
-      { count: 6,  openMax: 0.42, len: 52,  wid: 36,  delay: 0.14, yOff: -8,  pink: '#ff2b95', rim: '#ffd9ef' },
-      { count: 7,  openMax: 0.64, len: 74,  wid: 50,  delay: 0.28, yOff: -2,  pink: '#f5218a', rim: '#ffd6ee' },
-      { count: 8,  openMax: 0.85, len: 98,  wid: 62,  delay: 0.44, yOff:  4,  pink: '#e81b80', rim: '#ffcee8' },
-      { count: 9,  openMax: 1.05, len: 120, wid: 74,  delay: 0.60, yOff: 10,  pink: '#d41774', rim: '#ffc4e4' },
-      { count: 10, openMax: 1.24, len: 140, wid: 82,  delay: 0.76, yOff: 16,  pink: '#b81265', rim: '#ffb8de' },
+      { count: 6,  openMax: 0.24, len: 36,  wid: 34,  delay: 0.00, yOff: -14, stroke: 'rgba(255, 82, 178, 0.42)', rim: 'rgba(255, 232, 246, 0.72)' },
+      { count: 7,  openMax: 0.42, len: 54,  wid: 48,  delay: 0.12, yOff: -10, stroke: 'rgba(255, 50, 158, 0.36)', rim: 'rgba(255, 224, 242, 0.68)' },
+      { count: 8,  openMax: 0.60, len: 74,  wid: 62,  delay: 0.24, yOff: -5,  stroke: 'rgba(245, 32, 142, 0.32)', rim: 'rgba(255, 218, 238, 0.64)' },
+      { count: 9,  openMax: 0.78, len: 94,  wid: 76,  delay: 0.36, yOff:  0,  stroke: 'rgba(232, 22, 128, 0.28)', rim: 'rgba(255, 212, 235, 0.60)' },
+      { count: 10, openMax: 0.94, len: 114, wid: 88,  delay: 0.48, yOff:  5,  stroke: 'rgba(218, 18, 118, 0.25)', rim: 'rgba(255, 205, 232, 0.56)' },
+      { count: 11, openMax: 1.09, len: 132, wid: 98,  delay: 0.60, yOff: 10,  stroke: 'rgba(196, 16, 106, 0.23)', rim: 'rgba(255, 198, 228, 0.52)' },
+      { count: 11, openMax: 1.22, len: 148, wid: 106, delay: 0.72, yOff: 14,  stroke: 'rgba(176, 14, 96,  0.21)', rim: 'rgba(255, 190, 224, 0.48)' },
     ];
     const petals = [];
     tiers.forEach((tier, ti) => {
       for (let i = 0; i < tier.count; i++) {
-        const angle = (i / tier.count) * Math.PI * 2 + ti * 0.52 + (hash(ti * 31 + i * 7) - 0.5) * 0.16;
-        // Polygonal scalloped rim offsets so every petal has crisp faceted notches like the Reel!
+        const angle = (i / tier.count) * Math.PI * 2 + ti * 0.47 + (hash(ti * 31 + i * 7) - 0.5) * 0.14;
+        // Organic scalloped rim profile with gentle polygonal wave (16 ribs per petal!)
+        const ribCount = 16;
         const notches = [];
-        for (let k = 0; k <= 7; k++) {
-          const edge = Math.abs(k / 7 - 0.5) * 2; // 0 at center, 1 at sides
-          const cup = 1 - edge * edge * 0.22;
-          const jag = (hash(ti * 101 + i * 19 + k * 13) - 0.5) * 0.14;
-          notches.push(cup + jag);
+        for (let k = 0; k <= ribCount; k++) {
+          const sFrac = (k / ribCount - 0.5) * 2; // -1..+1
+          const arch = Math.sqrt(Math.max(0.08, 1 - sFrac * sFrac * 0.55));
+          const wave = Math.sin(k * 1.45 + ti * 1.7 + i) * 0.045;
+          const jag = (hash(ti * 101 + i * 19 + k * 13) - 0.5) * 0.055;
+          notches.push(arch + wave + jag);
         }
         petals.push({
           ti,
           angle,
           openMax: tier.openMax,
           len: tier.len * (0.94 + hash(ti * 43 + i * 11) * 0.12),
-          wid: tier.wid * (0.92 + hash(ti * 61 + i * 17) * 0.16),
-          delay: tier.delay + (i / tier.count) * 0.14,
+          wid: tier.wid * (0.93 + hash(ti * 61 + i * 17) * 0.14),
+          delay: tier.delay + (i / tier.count) * 0.11,
           yOff: tier.yOff,
-          pink: tier.pink,
-          rim: tier.rim,
           notches,
-          twist: (hash(ti * 71 + i * 23) - 0.5) * 0.18,
+          ribCount,
         });
       }
     });
 
     // Sparse 4-point cross stars & dust specks for pure-black space canvas
-    const crossStars = Array.from({ length: 46 }, (_, i) => ({
+    const crossStars = Array.from({ length: 52 }, (_, i) => ({
       x: hash(i * 23.9),
       y: hash(i * 59.1),
       isCross: i % 3 === 0,
-      size: i % 3 === 0 ? 4 + hash(i * 83.7) * 5.5 : 1.2 + hash(i * 41.3) * 1.4,
+      size: i % 3 === 0 ? 4.5 + hash(i * 83.7) * 5.5 : 1.1 + hash(i * 41.3) * 1.3,
       phase: hash(i * 97.3) * 6.28,
     }));
 
@@ -623,7 +671,7 @@ class StoryRenderer {
       { n: 24, t: 9.7,  tokens: [['send(flower, clara)', '#e2e6f0']] },
     ];
 
-    return { heartWords, petals, crossStars, codeLines };
+    return { heartWords, tiers, petals, crossStars, codeLines };
   }
 
   resize() {
@@ -1245,7 +1293,7 @@ class StoryRenderer {
     }
   }
 
-  // ── SCENE 7: EXACT slovami.uz (DhiIZJ1Tbmg) Wireframe Heart -> Hatched Neon-Pink Rose Finale ──
+  // ── SCENE 7: 1:1 HIGH-DENSITY slovami.uz (DhiIZJ1Tbmg) Heart -> Additive Silk-Stroke Rose ──
   drawFlowerScene(ctx, w, h, t, isMobile) {
     const fd = this.flowerData;
 
@@ -1254,14 +1302,13 @@ class StoryRenderer {
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5;
-    const roseY = isMobile ? h * 0.37 : h * 0.39;
-    const unit = isMobile ? Math.min(w / 370, h / 720) : Math.min(w / 620, h / 740);
+    const roseY = isMobile ? h * 0.36 : h * 0.38;
+    const unit = isMobile ? Math.min(w / 370, h / 720) : Math.min(w / 590, h / 740);
 
-    // Subtle soft radial magenta glow behind the heart / rose core
-    const glowCenterY = t < 5.0 ? h * 0.44 : roseY;
-    const aura = ctx.createRadialGradient(cx, glowCenterY, 8, cx, glowCenterY, 210 * unit);
-    aura.addColorStop(0, 'rgba(255, 36, 138, 0.24)');
-    aura.addColorStop(0.5, 'rgba(165, 16, 86, 0.08)');
+    const glowCenterY = t < 5.0 ? h * 0.43 : roseY;
+    const aura = ctx.createRadialGradient(cx, glowCenterY, 10, cx, glowCenterY, 240 * unit);
+    aura.addColorStop(0, 'rgba(255, 28, 132, 0.28)');
+    aura.addColorStop(0.5, 'rgba(150, 12, 78, 0.09)');
     aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, w, h);
@@ -1274,7 +1321,7 @@ class StoryRenderer {
       ctx.globalAlpha = tw;
       if (st.isCross) {
         const r = st.size * (0.75 + 0.25 * tw);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(sx - r, sy);
@@ -1300,51 +1347,46 @@ class StoryRenderer {
       ctx.font = `400 ${isMobile ? 14 : 17}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('i learned to say it', cx, isMobile ? h * 0.14 : h * 0.13);
-      ctx.fillText('in 90+ languages', cx, isMobile ? h * 0.14 + 22 : h * 0.13 + 25);
+      ctx.fillText('i learned to say it', cx, isMobile ? h * 0.13 : h * 0.12);
+      ctx.fillText('in 90+ languages', cx, isMobile ? h * 0.13 + 22 : h * 0.12 + 25);
       ctx.restore();
     }
 
-    // 4) Phase 1–3a (0s -> 6.1s): 3D Typography Particle Heart -> turn(360) -> beat() -> fold()!
+    // 4) Phase 1–3a (0s -> 6.15s): CRYSTAL-CLEAR 3D 90+ Language Heart -> turn(360) -> beat() -> fold()!
     if (t < 6.2) {
-      const heartAppear = smoothstep(0.1, 1.0, t);
+      const heartAppear = smoothstep(0.1, 0.9, t);
       const turnP = smoothstep(3.15, 4.35, t);
-      const rotY = turnP * Math.PI * 2 + Math.sin(t * 0.8) * 0.08;
+      const rotY = turnP * Math.PI * 2 + Math.sin(t * 0.7) * 0.05;
 
-      // Double lub-dub heartbeat between 4.3s and 5.05s
       let beatScale = 1.0;
       if (t >= 4.3 && t < 5.1) {
         const bt = (t - 4.3) / 0.8;
-        beatScale = 1 + Math.sin(bt * Math.PI * 2) * Math.exp(-bt * 1.4) * 0.16;
+        beatScale = 1 + Math.sin(bt * Math.PI * 2) * Math.exp(-bt * 1.35) * 0.16;
       }
 
-      // Folding inward into the rose bud cone (5.05s -> 6.15s)
       const foldP = smoothstep(5.05, 6.1, t);
-      const heartAlpha = heartAppear * (1 - smoothstep(5.75, 6.15, t));
+      const heartAlpha = heartAppear * (1 - smoothstep(5.78, 6.18, t));
 
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
-      const heartCenterY = lerp(h * 0.44, roseY, foldP);
+      const heartCenterY = lerp(h * 0.43, roseY, foldP);
 
-      // Project & depth-sort phrases for true 3D turn(360) volume!
       const projected = [];
       for (const hw of fd.heartWords) {
-        // Compress toward tight rose-bud cone as foldP -> 1
-        const fx = hw.x * (1 - foldP * 0.84) * beatScale * unit;
-        const fy = hw.y * (1 - foldP * 0.62) * beatScale * unit;
+        const fx = hw.x * (1 - foldP * 0.85) * beatScale * unit;
+        const fy = hw.y * (1 - foldP * 0.65) * beatScale * unit;
         const fz = hw.z * (1 - foldP * 0.82) * beatScale * unit;
 
         const rx = fx * cosY - fz * sinY;
         const rz = fx * sinY + fz * cosY;
-        const persp = 460 / (460 - rz);
+        const persp = 540 / (540 - rz);
         projected.push({
           text: hw.text,
           px: cx + rx * persp,
           py: heartCenterY + fy * persp,
           z: rz,
-          scale: persp,
           shell: hw.shell,
-          size: hw.size * unit * persp * (1 - foldP * 0.3),
+          size: hw.size * unit * persp * (1 - foldP * 0.25),
           phase: hw.phase,
         });
       }
@@ -1354,54 +1396,73 @@ class StoryRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (const item of projected) {
-        const depthA = clamp(0.32 + (item.z + 90) / 180, 0.25, 1);
-        const tw = 0.82 + 0.18 * Math.sin(t * 3.0 + item.phase);
+        // Front-facing phrases are razor-sharp & super readable; back-facing phrases dim smoothly!
+        const isFront = item.z >= -8;
+        const depthA = isFront
+          ? clamp(0.76 + (item.z / 70) * 0.24, 0.72, 1)
+          : clamp(0.14 + ((item.z + 70) / 70) * 0.14, 0.08, 0.25);
+        const tw = 0.9 + 0.1 * Math.sin(t * 2.8 + item.phase);
         ctx.globalAlpha = heartAlpha * depthA * tw;
-        // Brightest pale rose-white at inner core, hot pink mid, deep plum at outer edge
-        if (item.shell < 0.46) ctx.fillStyle = '#ffe0f2';
-        else if (item.shell < 0.72) ctx.fillStyle = '#ff54ac';
-        else ctx.fillStyle = '#b8256e';
 
-        ctx.font = `400 ${Math.max(6.5, item.size).toFixed(1)}px "JetBrains Mono", monospace`;
+        if (item.shell < 0.44) ctx.fillStyle = '#fff0fa';
+        else if (item.shell < 0.74) ctx.fillStyle = '#ff6ec2';
+        else ctx.fillStyle = '#cf3888';
+
+        ctx.font = `500 ${Math.max(8.5, item.size).toFixed(1)}px "JetBrains Mono", monospace`;
         ctx.fillText(item.text, item.px, item.py);
       }
       ctx.restore();
       ctx.globalAlpha = 1;
     }
 
-    // 5) Phase 3b–5 (5.75s+): flower.stem.grow() — Sketchy Sage-Mint Wireframe Stem & 2 Herringbone Leaves!
+    // 5) Phase 3b–5 (5.7s+): flower.stem.grow() — Dense Sketchy Sage-Mint Stem & 2 Botanical Stippled Leaves!
     if (t >= 5.7) {
       const stemP = smoothstep(5.75, 7.05, t);
-      const leafLP = smoothstep(6.2, 7.15, t);
-      const leafRP = smoothstep(6.45, 7.35, t);
-      const stemTopY = roseY + 48 * unit;
-      const stemLen = (isMobile ? 250 : 275) * unit * stemP;
-      const stemSw = Math.sin(t * 0.9) * 3.5 * unit;
+      const leafLP = smoothstep(6.2, 7.2, t);
+      const leafRP = smoothstep(6.45, 7.4, t);
+      const stemTopY = roseY + 62 * unit;
+      const stemLen = (isMobile ? 250 : 285) * unit * stemP;
+      const stemSw = Math.sin(t * 0.85) * 3.0 * unit;
 
-      // Vertical organic sketchy stem bundle (dark green + sage-mint highlights, fading softly at bottom!)
       ctx.save();
-      for (let i = 0; i < 8; i++) {
-        const ox = (i - 3.5) * 1.45 * unit;
-        const grad = ctx.createLinearGradient(cx, stemTopY, cx, stemTopY + Math.max(10, stemLen));
-        const baseCol = i % 3 === 0 ? 'rgba(162, 212, 196, 0.72)' : i % 2 === 0 ? 'rgba(116, 174, 154, 0.62)' : 'rgba(54, 96, 80, 0.75)';
-        grad.addColorStop(0, baseCol);
-        grad.addColorStop(0.72, baseCol);
-        grad.addColorStop(1, 'rgba(40, 75, 62, 0)');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = i % 3 === 0 ? 0.95 : 1.15;
+      // 18 overlapping fine organic stem fibers fading smoothly to black at bottom!
+      for (let i = 0; i < 18; i++) {
+        const u = i / 17 - 0.5;
+        const ox = u * 11.5 * unit;
+        const topGrad = ctx.createLinearGradient(cx, stemTopY, cx, stemTopY + Math.max(12, stemLen));
+        const col = i % 4 === 0
+          ? 'rgba(178, 224, 206, 0.58)'
+          : i % 2 === 0
+            ? 'rgba(102, 158, 138, 0.52)'
+            : 'rgba(38, 76, 62, 0.68)';
+        topGrad.addColorStop(0, col);
+        topGrad.addColorStop(0.68, col);
+        topGrad.addColorStop(1, 'rgba(20, 44, 34, 0)');
+        ctx.strokeStyle = topGrad;
+        ctx.lineWidth = i % 4 === 0 ? 0.75 : 0.95;
         ctx.beginPath();
         ctx.moveTo(cx + ox, stemTopY);
         ctx.quadraticCurveTo(
-          cx + ox + stemSw * 0.6 + (hash(i * 19) - 0.5) * 4 * unit,
-          stemTopY + stemLen * 0.5,
-          cx + ox * 0.7 + stemSw,
+          cx + ox * 0.9 + stemSw * 0.5 + (hash(i * 23) - 0.5) * 3.5 * unit,
+          stemTopY + stemLen * 0.52,
+          cx + ox * 0.45 + stemSw,
           stemTopY + stemLen
         );
         ctx.stroke();
       }
 
-      // Helper to draw a pointed wireframe herringbone rose leaf (matching final_step_103.png!)
-      const drawWireLeaf = (anchorX, anchorY, dirX, dirY, length, growP) => {
+      // Tiny luminous mint stipple dust along the stem edges
+      ctx.fillStyle = 'rgba(200, 240, 224, 0.55)';
+      for (let i = 0; i < 40; i++) {
+        const f = hash(i * 31.7);
+        if (f > 0.85) continue;
+        const sy = stemTopY + f * stemLen;
+        const sx = cx + (hash(i * 73.1) - 0.5) * 11 * unit * (1 - f * 0.45) + stemSw * f;
+        ctx.fillRect(sx, sy, 1.2, 1.2);
+      }
+
+      // Botanical dense herringbone wireframe + stippled rose leaf (1:1 match to final_step_103.png!)
+      const drawBotanicalLeaf = (anchorX, anchorY, dirX, dirY, length, growP) => {
         if (growP <= 0.02) return;
         const L = length * growP;
         const ang = Math.atan2(dirY, dirX);
@@ -1409,167 +1470,186 @@ class StoryRenderer {
         ctx.translate(anchorX, anchorY);
         ctx.rotate(ang);
 
-        // Central midrib
-        ctx.strokeStyle = 'rgba(176, 224, 206, 0.85)';
-        ctx.lineWidth = 1.1;
+        // Dark translucent botanical leaf body tint so veins pop cleanly
+        ctx.fillStyle = 'rgba(26, 52, 42, 0.35)';
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(L * 0.5, -L * 0.08, L, 0);
-        ctx.stroke();
+        ctx.quadraticCurveTo(L * 0.42, -L * 0.34, L, 0);
+        ctx.quadraticCurveTo(L * 0.42,  L * 0.30, 0, 0);
+        ctx.fill();
 
-        // Pointed upper & lower leaf outline edges
-        ctx.strokeStyle = 'rgba(155, 208, 190, 0.78)';
-        ctx.lineWidth = 0.95;
+        // Central curved midrib
+        ctx.strokeStyle = 'rgba(182, 228, 210, 0.82)';
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(L * 0.45, -L * 0.34, L, 0);
-        ctx.quadraticCurveTo(L * 0.45,  L * 0.30, 0, 0);
+        ctx.quadraticCurveTo(L * 0.5, -L * 0.07, L, 0);
         ctx.stroke();
 
-        // Dense diagonal herringbone hatching strokes + glowing edge vertices!
-        const ribs = 11;
+        // Dense 24-vein herringbone hatching batched into 1 crisp stroke!
+        ctx.strokeStyle = 'rgba(148, 204, 184, 0.52)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        const ribs = 24;
+        const edgeDots = [];
         for (let k = 1; k < ribs; k++) {
           const u = k / ribs;
-          const x0 = u * L * 0.92;
-          const yMid = -Math.sin(u * Math.PI) * L * 0.04;
-          const halfW = Math.sin(u * Math.PI) * L * 0.21;
-          const xTip = clamp(x0 + L * 0.14, 0, L);
-
-          ctx.strokeStyle = k % 2 === 0 ? 'rgba(162, 214, 196, 0.58)' : 'rgba(92, 148, 128, 0.65)';
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
+          const x0 = u * L * 0.94;
+          const yMid = -Math.sin(u * Math.PI) * L * 0.035;
+          const wEnv = Math.sin(Math.pow(u, 0.85) * Math.PI) * L * 0.23;
+          const xTip = clamp(x0 + L * 0.13, 0, L);
           ctx.moveTo(x0, yMid);
-          ctx.lineTo(xTip, yMid - halfW);
+          ctx.lineTo(xTip, yMid - wEnv);
           ctx.moveTo(x0, yMid);
-          ctx.lineTo(xTip, yMid + halfW * 0.88);
-          ctx.stroke();
+          ctx.lineTo(xTip, yMid + wEnv * 0.88);
+          edgeDots.push([xTip, yMid - wEnv], [xTip, yMid + wEnv * 0.88]);
+        }
+        ctx.stroke();
 
-          // Tiny glowing vertex dots on leaf rim
-          ctx.fillStyle = 'rgba(225, 250, 240, 0.85)';
-          ctx.fillRect(xTip - 0.8, yMid - halfW - 0.8, 1.6, 1.6);
-          ctx.fillRect(xTip - 0.8, yMid + halfW * 0.88 - 0.8, 1.6, 1.6);
+        // Delicate outer serrated leaf rim + sparkling mint-white stipple dots
+        ctx.strokeStyle = 'rgba(180, 228, 210, 0.65)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(L * 0.42, -L * 0.34, L, 0);
+        ctx.quadraticCurveTo(L * 0.42,  L * 0.30, 0, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(225, 252, 242, 0.85)';
+        for (const [dx, dy] of edgeDots) {
+          ctx.fillRect(dx - 0.65, dy - 0.65, 1.3, 1.3);
         }
         ctx.restore();
       };
 
-      // Left leaf angling up-left (exact placement from final_step_103.png!)
-      drawWireLeaf(cx - 4 * unit, stemTopY + 34 * unit, -0.82, 0.58, 78 * unit, leafLP);
-      // Right leaf slightly lower angling down-right
-      drawWireLeaf(cx + 4 * unit, stemTopY + 74 * unit, 0.84, 0.55, 76 * unit, leafRP);
+      // Exact placement from final_step_103.png: left leaf under lower-left bloom, right leaf lower down-right!
+      drawBotanicalLeaf(cx - 5 * unit, stemTopY + 18 * unit, -0.76, 0.65, 92 * unit, leafLP);
+      drawBotanicalLeaf(cx + 5 * unit, stemTopY + 78 * unit,  0.80, 0.60, 86 * unit, leafRP);
       ctx.restore();
     }
 
-    // 6) Phase 3c–5 (5.4s+): Wireframe Hatched Neon-Pink Rose Bud -> Slow Petal-by-Petal Bloom!
+    // 6) Phase 3c–5 (5.35s+): HIGH-DENSITY ADDITIVE-GLOW SILK-STROKE ROSE (1:1 match to final_step_103.png!)
     if (t >= 5.35) {
       const budIn = smoothstep(5.35, 6.1, t);
-      const bloomGlobal = smoothstep(6.95, 10.6, t);
-      const gentleSpin = Math.sin(t * 0.45) * 0.14;
+      const bloomGlobal = smoothstep(6.95, 10.65, t);
+      const gentleSpin = Math.sin(t * 0.4) * 0.09;
 
       ctx.save();
       ctx.translate(cx, roseY);
+      // ADDITIVE BLENDING ('lighter') gives the exact luminous velvety neon-pink glow from the Reel!
+      ctx.globalCompositeOperation = 'lighter';
 
-      // Radiant hot-pink core glow inside the rose center
-      const coreGlowR = lerp(42, 92, bloomGlobal) * unit;
-      const cg = ctx.createRadialGradient(0, -14 * unit, 4, 0, -14 * unit, coreGlowR);
-      cg.addColorStop(0, `rgba(255, 58, 165, ${0.58 * budIn})`);
-      cg.addColorStop(0.55, `rgba(225, 20, 120, ${0.24 * budIn})`);
+      // Soft blazing hot-pink radiant core aura
+      const coreGlowR = lerp(48, 128, bloomGlobal) * unit;
+      const cg = ctx.createRadialGradient(0, -10 * unit, 4, 0, -10 * unit, coreGlowR);
+      cg.addColorStop(0, `rgba(255, 42, 155, ${0.65 * budIn})`);
+      cg.addColorStop(0.42, `rgba(210, 18, 114, ${0.28 * budIn})`);
       cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.arc(0, -14 * unit, coreGlowR, 0, Math.PI * 2);
+      ctx.arc(0, -10 * unit, coreGlowR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Draw petals from outermost back-facing to innermost glowing core for luminous depth!
-      // Sort petals so outer/back petals draw first and tight hot-pink center stays radiant
-      for (let pi = fd.petals.length - 1; pi >= 0; pi--) {
-        const pt = fd.petals[pi];
-        const localOpen = smoothstep(pt.delay * 0.85, pt.delay * 0.85 + 0.48, bloomGlobal);
-        // Starts tightly folded upright as a glowing inverted cone, then opens slowly outward!
-        const spread = lerp(0.14, pt.openMax, localOpen);
-        const az = pt.angle + gentleSpin;
+      // Batch all petals by tier (outer tier 6 -> inner tier 0) for ultra-dense 60FPS additive silk rendering!
+      for (let ti = fd.tiers.length - 1; ti >= 0; ti--) {
+        const tierDef = fd.tiers[ti];
+        const tierPetals = fd.petals.filter((p) => p.ti === ti);
 
-        // 3D foreshortening of each petal projected into 2D rose head (wider horizontally, cupped upward!)
-        const dirX = Math.cos(az);
-        const dirY = Math.sin(az) * 0.68; // elliptical top-down 3/4 view just like the Reel!
-        const baseX = dirX * (6 + pt.ti * 4.2) * unit;
-        const baseY = (pt.yOff * (0.4 + 0.6 * localOpen) + dirY * (4 + pt.ti * 3.0)) * unit;
+        const silkPath = new Path2D();
+        const rimPath = new Path2D();
+        const rimDots = [];
 
-        const reach = pt.len * lerp(0.46, 1.0, localOpen) * unit;
-        const halfSpan = pt.wid * lerp(0.32, 0.56, localOpen) * unit;
+        for (const pt of tierPetals) {
+          const localOpen = smoothstep(pt.delay * 0.85, pt.delay * 0.85 + 0.46, bloomGlobal);
+          const spread = lerp(0.16, pt.openMax, localOpen);
+          const az = pt.angle + gentleSpin;
 
-        // Petal outward vector & perpendicular tangent vector
-        const tipX = baseX + dirX * reach * spread;
-        const tipY = baseY + (dirY * spread - (1 - spread * 0.58) * 0.85) * reach;
-        const perpX = -Math.sin(az);
-        const perpY = Math.cos(az) * 0.62;
+          // Lush round-oval 3/4 rose dome projection (wide & full like final_step_103.png!)
+          const dirX = Math.cos(az) * 1.14;
+          const dirY = Math.sin(az) * 0.82;
+          const baseX = dirX * (5 + ti * 4.5) * unit;
+          const baseY = (pt.yOff * (0.35 + 0.65 * localOpen) + dirY * (4 + ti * 3.8)) * unit;
 
-        // Compute the 8 faceted outer rim vertices of this petal
-        const rimPts = [];
-        const basePts = [];
-        const ribCount = 7;
-        for (let k = 0; k <= ribCount; k++) {
-          const sFrac = (k / ribCount - 0.5) * 2; // -1 .. +1
-          const notch = pt.notches[k];
-          const bX = baseX + perpX * sFrac * halfSpan * 0.28;
-          const bY = baseY + perpY * sFrac * halfSpan * 0.28;
-          const rX = lerp(baseX, tipX, notch) + perpX * sFrac * halfSpan * notch;
-          const rY = lerp(baseY, tipY, notch) + perpY * sFrac * halfSpan * notch;
-          basePts.push([bX, bY]);
-          rimPts.push([rX, rY]);
+          const reach = pt.len * lerp(0.48, 1.0, localOpen) * unit;
+          const halfSpan = pt.wid * lerp(0.32, 0.56, localOpen) * unit;
+
+          const tipX = baseX + dirX * reach * spread;
+          const tipY = baseY + (dirY * spread - (1 - spread * 0.62) * 0.72) * reach;
+          const perpX = -Math.sin(az) * 1.08;
+          const perpY = Math.cos(az) * 0.76;
+
+          const rc = pt.ribCount;
+          let prevRx = 0;
+          let prevRy = 0;
+
+          for (let k = 0; k <= rc; k++) {
+            const sFrac = (k / rc - 0.5) * 2;
+            const notch = pt.notches[k];
+            const bX = baseX + perpX * sFrac * halfSpan * 0.24;
+            const bY = baseY + perpY * sFrac * halfSpan * 0.24;
+            const rX = lerp(baseX, tipX, notch) + perpX * sFrac * halfSpan * notch;
+            const rY = lerp(baseY, tipY, notch) + perpY * sFrac * halfSpan * notch;
+
+            // Gently cupped quadratic silk stroke from petal base to rim!
+            const ctrlX = lerp(bX, rX, 0.55) + perpX * sFrac * halfSpan * 0.08;
+            const ctrlY = lerp(bY, rY, 0.55) - reach * 0.09 * (1 - Math.abs(sFrac));
+
+            silkPath.moveTo(bX, bY);
+            silkPath.quadraticCurveTo(ctrlX, ctrlY, rX, rY);
+
+            if (k > 0) {
+              rimPath.moveTo(prevRx, prevRy);
+              rimPath.lineTo(rX, rY);
+              // Subtle secondary inner contour line right below the bright rim
+              const i1x = lerp(bX, rX, 0.84);
+              const i1y = lerp(bY, rY, 0.84);
+              const i0x = lerp(baseX + perpX * (((k - 1) / rc - 0.5) * 2) * halfSpan * 0.24, prevRx, 0.84);
+              const i0y = lerp(baseY + perpY * (((k - 1) / rc - 0.5) * 2) * halfSpan * 0.24, prevRy, 0.84);
+              silkPath.moveTo(i0x, i0y);
+              silkPath.lineTo(i1x, i1y);
+            }
+            rimDots.push(rX, rY);
+            prevRx = rX;
+            prevRy = rY;
+          }
         }
 
-        // 1) Parallel longitudinal hatching strokes radiating from base to rim (signature Reel look!)
-        ctx.globalAlpha = budIn * (pt.ti <= 1 ? 0.88 : 0.66);
-        ctx.strokeStyle = pt.pink;
-        ctx.lineWidth = pt.ti <= 1 ? 1.05 : 0.9;
-        ctx.beginPath();
-        for (let k = 0; k <= ribCount; k++) {
-          ctx.moveTo(basePts[k][0], basePts[k][1]);
-          ctx.lineTo(rimPts[k][0], rimPts[k][1]);
-        }
-        // Subtle mid-petal cross-facet chord for wireframe mesh depth
-        for (let k = 0; k < ribCount; k++) {
-          const m1x = lerp(basePts[k][0], rimPts[k][0], 0.62);
-          const m1y = lerp(basePts[k][1], rimPts[k][1], 0.62);
-          const m2x = lerp(basePts[k + 1][0], rimPts[k + 1][0], 0.62);
-          const m2y = lerp(basePts[k + 1][1], rimPts[k + 1][1], 0.62);
-          ctx.moveTo(m1x, m1y);
-          ctx.lineTo(m2x, m2y);
-        }
-        ctx.stroke();
+        // Draw all dense glowing silk strokes for this tier in 1 single GPU call!
+        ctx.globalAlpha = budIn;
+        ctx.strokeStyle = tierDef.stroke;
+        ctx.lineWidth = ti <= 1 ? 0.95 : 0.78;
+        ctx.stroke(silkPath);
 
-        // 2) Crisp white-pink segmented outer rim polyline + glowing dot vertices!
-        ctx.globalAlpha = budIn * (pt.ti <= 1 ? 0.92 : 0.78);
-        ctx.strokeStyle = pt.rim;
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        for (let k = 0; k <= ribCount; k++) {
-          if (k === 0) ctx.moveTo(rimPts[k][0], rimPts[k][1]);
-          else ctx.lineTo(rimPts[k][0], rimPts[k][1]);
-        }
-        ctx.stroke();
+        // Draw crisp glowing white-pink outer rim line
+        ctx.strokeStyle = tierDef.rim;
+        ctx.lineWidth = 0.72;
+        ctx.stroke(rimPath);
 
-        // Bright pinpoint white-pink vertices along rim corners
-        ctx.fillStyle = '#ffffff';
-        for (let k = 0; k <= ribCount; k += 2) {
-          ctx.fillRect(rimPts[k][0] - 0.85, rimPts[k][1] - 0.85, 1.7, 1.7);
+        // Draw shimmering stipple pinpoint dust along every scalloped rim!
+        ctx.fillStyle = 'rgba(255, 240, 250, 0.88)';
+        for (let di = 0; di < rimDots.length; di += 2) {
+          ctx.fillRect(rimDots[di] - 0.65, rimDots[di + 1] - 0.65, 1.3, 1.3);
         }
       }
 
-      // Luminous tightly-wound hot-pink inner spiral bud heart
-      ctx.globalAlpha = budIn * 0.95;
-      ctx.strokeStyle = '#ff8fd2';
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      for (let i = 0; i < 38; i++) {
-        const ang = i * 0.42 + gentleSpin * 2;
-        const r = i * 0.78 * unit;
-        const sx = Math.cos(ang) * r;
-        const sy = -18 * unit + Math.sin(ang) * r * 0.72;
-        if (i === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
+      // Blazing lush cupped spiral rose heart (dense additive fine hot-pink & rose-white silk swirls!)
+      ctx.globalAlpha = budIn;
+      const heartSwirl = new Path2D();
+      for (let layer = 0; layer < 4; layer++) {
+        for (let i = 0; i < 42; i++) {
+          const ang = i * 0.38 + layer * 1.57 + gentleSpin * 2;
+          const r = (2 + i * 0.92) * unit * (0.7 + 0.3 * bloomGlobal);
+          const x1 = Math.cos(ang) * r * 1.08;
+          const y1 = -16 * unit + Math.sin(ang) * r * 0.76;
+          const x2 = Math.cos(ang + 0.44) * (r + 1.4 * unit) * 1.08;
+          const y2 = -16 * unit + Math.sin(ang + 0.44) * (r + 1.4 * unit) * 0.76;
+          heartSwirl.moveTo(x1, y1);
+          heartSwirl.lineTo(x2, y2);
+        }
       }
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 92, 190, 0.58)';
+      ctx.lineWidth = 1.0;
+      ctx.stroke(heartSwirl);
 
       ctx.restore();
       ctx.globalAlpha = 1;
@@ -1594,16 +1674,13 @@ class StoryRenderer {
 
       shown.forEach((ln, idx) => {
         const y = baseBottomY - (shown.length - 1 - idx) * lineH;
-        // Older lines near the top fade out smoothly just like the Reel!
         const ageFade = idx === 0 && shown.length >= maxShown ? 0.28 : idx === 1 && shown.length >= maxShown ? 0.55 : 1;
         ctx.globalAlpha = codeBlockAlpha * ageFade;
 
-        // Dimmed line number
         ctx.fillStyle = '#4e5466';
         ctx.textAlign = 'right';
         ctx.fillText(String(ln.n), codeX + 18, y);
 
-        // Typing reveal on the active newest line!
         const isLast = idx === shown.length - 1;
         const fullText = ln.tokens.map((tk) => tk[0]).join('');
         const charsAllowed = isLast ? Math.floor((t - ln.t) * 42) : fullText.length;
@@ -1620,7 +1697,6 @@ class StoryRenderer {
           consumed += txt.length;
         }
 
-        // Solid hot-pink block cursor █ on the currently typing line!
         if (isLast && Math.floor(t * 3.5) % 2 === 0) {
           ctx.fillStyle = '#ff2e93';
           ctx.fillRect(curX + 2, y - fontSize * 0.48, fontSize * 0.56, fontSize * 0.96);
@@ -1636,7 +1712,7 @@ class StoryRenderer {
       const typedCount = Math.min(phrase.length, Math.floor((t - 11.15) * 14));
       const typed = phrase.slice(0, typedCount);
       const heartA = smoothstep(12.65, 13.3, t);
-      const captionY = roseY + (isMobile ? 196 : 215) * unit;
+      const captionY = roseY + (isMobile ? 210 : 230) * unit;
 
       ctx.save();
       ctx.font = `400 ${isMobile ? 15 : 18}px "JetBrains Mono", monospace`;
@@ -1647,7 +1723,6 @@ class StoryRenderer {
       ctx.fillStyle = '#eef0f6';
       ctx.fillText(typed, cx - (heartA > 0 ? 8 : 0), captionY);
 
-      // Thin vertical bar cursor while typing
       if (typedCount < phrase.length || t < 12.65) {
         if (Math.floor(t * 3.2) % 2 === 0) {
           ctx.fillStyle = '#ffffff';
@@ -1655,7 +1730,6 @@ class StoryRenderer {
         }
       }
 
-      // Soft glowing dark-pink / crimson heart ♥ fading in right after "just to tell you"
       if (heartA > 0.01) {
         const hx = cx + tw * 0.5 + 4;
         ctx.globalAlpha = heartA;

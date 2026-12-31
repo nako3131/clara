@@ -161,46 +161,42 @@ class Flower3DWebGL {
     for (let p = 0; p < this.petalCount; p++) {
       const f = p / (this.petalCount - 1); // 0 = innermost core spiral, 1 = outermost wide velvet petal
       const az = p * goldenAngle;
-      // Subtle organic scalloped rim wave (smooth curves, ZERO spiky triangles!)
-      const ribCount = 20;
+      const ribCount = 24;
       const wavePhase = hRand(p * 43.1) * 6.28;
       this.petals.push({
         p,
         f,
         az,
         ribCount,
-        segs: 6, // 6 curved longitudinal segments per silk rib
-        len: 0.42 + Math.pow(f, 0.78) * 1.18,
-        wid: 0.24 + Math.pow(f, 0.74) * 0.66,
-        baseRad: 0.04 + Math.pow(f, 1.15) * 0.22,
-        baseY: 0.34 - Math.pow(f, 0.85) * 0.28,
-        // Staggered bloom timing: outer petals open slightly earlier/smoothly with inner heart unfolding!
+        segs: 6,
+        len: 0.36 + Math.pow(f, 0.82) * 0.96,
+        wid: 0.22 + Math.pow(f, 0.78) * 0.54,
+        baseRad: 0.03 + Math.pow(f, 1.15) * 0.18,
+        baseY: 0.42 - Math.pow(f, 0.85) * 0.26,
         delay: (1 - f) * 0.42 + hRand(p * 17.7) * 0.08,
-        openMin: 0.14 + f * 0.16,                 // Tight glowing inverted-cone rose bud!
-        openMax: 0.26 + Math.pow(f, 0.76) * 1.06, // Full lush rounded cupped rose head!
-        curlTip: 0.12 + f * 0.36,                 // Graceful outward reflex lip on outer petals
+        openMin: 0.14 + f * 0.15,                 // Tight glowing inverted-cone rose bud!
+        openMax: 0.22 + Math.pow(f, 0.80) * 0.94, // Lush, round, full cupped rose head (exact Reel silhouette!)
+        curlTip: 0.10 + f * 0.26,
         wavePhase,
       });
     }
 
-    // Pre-allocate typed arrays for zero-GC 60FPS streaming to GPU!
-    // Max line vertices: 48 petals * (21 ribs * 6 segs * 2 + 20 rim segs * 2) + stem + leaves ~ 38,000 verts
-    this.maxLineVerts = 46000;
-    this.lineData = new Float32Array(this.maxLineVerts * 7); // x,y,z, r,g,b,a
+    this.maxLineVerts = 56000;
+    this.lineData = new Float32Array(this.maxLineVerts * 7);
 
-    // Max point vertices: 1650 morph + 48*21 rim stipple + core dust + stem/leaf dots ~ 4500 verts
-    this.maxPtVerts = 5000;
-    this.ptData = new Float32Array(this.maxPtVerts * 8); // x,y,z, r,g,b,a, size
+    this.maxPtVerts = 6000;
+    this.ptData = new Float32Array(this.maxPtVerts * 8);
   }
 
   resize() {
     if (!this.gl) return;
-    this.w = window.innerWidth;
-    this.h = window.innerHeight;
+    const rect = this.canvas.getBoundingClientRect();
+    this.w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    this.h = Math.max(1, Math.round(rect.height || window.innerHeight));
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    this.gl.viewport(0, 0, this.gl.drawingBufferWidth, this.gl.drawingBufferHeight);
   }
 
   // Minimal 4x4 column-major Perspective & LookAt matrices (zero external math library!)
@@ -254,13 +250,30 @@ class Flower3DWebGL {
   render(t) {
     if (!this.ready) return;
     const gl = this.gl;
-    const isMobile = this.w < 600;
+
+    // Auto-sync backing buffer & viewport EVERY frame so (0,0,0) is ALWAYS 100% dead-center!
+    const rect = this.canvas.getBoundingClientRect();
+    const cw = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const ch = Math.max(1, Math.round(rect.height || window.innerHeight));
+    const curDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const targetW = Math.round(cw * curDpr);
+    const targetH = Math.round(ch * curDpr);
+    if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+      this.w = cw;
+      this.h = ch;
+      this.dpr = curDpr;
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+    }
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+
+    const isMobile = cw < 600;
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // Pure additive luminous neon blending!
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
     const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const ss = (e0, e1, x) => {
@@ -269,16 +282,16 @@ class Flower3DWebGL {
     };
     const mix = (a, b, k) => a + (b - a) * k;
 
-    // Smooth camera transition: straight-on for 3D Heart -> elevated 3/4 view looking into the glowing rose!
+    // Exact Reel framing: dead-center X, elevated 32-deg front-top camera showing lush round rose + full stem & leaves!
     const roseCamP = ss(5.1, 7.6, t);
-    const aspect = this.w / Math.max(1, this.h);
-    const distScale = isMobile ? 1.18 : 1.0;
-    const camX = Math.sin(t * 0.38) * 0.28 * roseCamP;
-    const camY = mix(0.12, 1.65, roseCamP) * distScale;
-    const camZ = mix(5.0, 4.75, roseCamP) * distScale;
-    const targetY = mix(-0.18, -0.35, roseCamP);
+    const aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight);
+    const distScale = isMobile ? 1.24 : 1.05;
+    const camX = Math.sin(t * 0.35) * 0.16 * roseCamP;
+    const camY = mix(0.25, 2.75, roseCamP) * distScale;
+    const camZ = mix(5.8, 5.55, roseCamP) * distScale;
+    const targetY = mix(0.0, -0.35, roseCamP);
 
-    const proj = this.makePerspective((42 * Math.PI) / 180, aspect, 0.1, 50.0);
+    const proj = this.makePerspective((38 * Math.PI) / 180, aspect, 0.1, 50.0);
     const view = this.makeLookAt(camX, camY, camZ, 0, targetY, 0);
     const mvp = this.mulMat4(proj, view);
 
@@ -493,8 +506,8 @@ class Flower3DWebGL {
             const r1 = 1.0;
             const g1 = mix(0.06, 0.72, rimGlow) + (1.0 - pt.f) * 0.14;
             const b1 = mix(0.46, 0.90, rimGlow) + (1.0 - pt.f) * 0.08;
-            // Balanced additive alpha so inner core glows richly without washing out outer velvet!
-            const tierAlpha = mix(0.15, 0.24, pt.f) * budIn * mix(0.45, 1.0, v);
+            // Balanced rich velvety neon-magenta silk glow matching final_step_103.png!
+            const tierAlpha = mix(0.22, 0.30, pt.f) * budIn * mix(0.50, 1.0, v);
 
             if (s > 0) {
               pushLine(x0, y0, z0, r0, g0, b0, a0, px1, py1, pz1, r1, g1, b1, tierAlpha);
